@@ -1,0 +1,1859 @@
+> variables <- c(
++   "Body_weight",
++   "CRL_length",
++   "BPD_length",
++   "ABD_length",
++   "Brain_Body_ratio",
++   "Brain_weight",
++   "Placenta_weight",
++   "Placenta_Body_Ratio"
++ )
+> 
+> 
+> # Convert dependent variables to numeric
+> Fetal_Fetal_Cohort[variables] <- lapply(Fetal_Fetal_Cohort[variables], function(x) {
++   as.numeric(as.character(x))
++ })
+> 
+> # Convert independent variable to factor
+> Fetal_Fetal_Cohort$Group <- as.factor(Fetal_Fetal_Cohort$Group)
+> Fetal_Fetal_Cohort$Dam_ID <- as.factor(Fetal_Fetal_Cohort$Dam_ID)
+> Fetal_Fetal_Cohort$Sex <- as.factor(Fetal_Fetal_Cohort$Sex)
+> 
+> # Calculate litter size based on Dam_ID
+> Fetal_Fetal_Cohort <- Fetal_Fetal_Cohort %>%
++   group_by(Dam_ID) %>%
++   mutate(Litter_Size = n()) %>%
++   ungroup()
+> 
+> # Check calculated litter sizes
+> Fetal_Fetal_Cohort %>%
++   distinct(Dam_ID, Group, Litter_Size) %>%
++   print(n = Inf)
+# A tibble: 32 × 3
+   Dam_ID Group                                Litter_Size
+   <fct>  <fct>                                      <int>
+ 1 BC432  1Control                                       4
+ 2 BC421  1Control                                       3
+ 3 BC425  1Control                                       3
+ 4 BC424  1Control                                       2
+ 5 BC438  1Control                                       2
+ 6 BC437  1Control                                       3
+ 7 BC441  1Control                                       2
+ 8 5953   1Control                                       4
+ 9 5954   1Control                                       1
+10 5960   1Control                                       3
+11 BC430  1Control                                       3
+12 5943   1Control                                       2
+13 5950   1Control                                       4
+14 5955   2Finasteride (high)                            3
+15 5956   2Finasteride (high)                            4
+16 5959   2Finasteride (high)                            2
+17 5961   2Finasteride (high)                            2
+18 5962   2Finasteride (high)                            4
+19 BC431  2Finasteride (high)                            3
+20 BC442  2Finasteride (high)                            3
+21 BC422  2Finasteride (high)                            4
+22 BC427  2Finasteride (high)                            3
+23 5957   2Finasteride (high)                            1
+24 BC443  2Finasteride (high)                            2
+25 BC445  2Finasteride (high)                            3
+26 BC433  3Allo (10mg/mL) + Finasteride (high)           2
+27 BC439  3Allo (10mg/mL) + Finasteride (high)           2
+28 BC426  3Allo (10mg/mL) + Finasteride (high)           2
+29 BC429  3Allo (10mg/mL) + Finasteride (high)           3
+30 BC464  3Allo (10mg/mL) + Finasteride (high)           4
+31 BC436  3Allo (10mg/mL) + Finasteride (high)           4
+32 BC466  3Allo (10mg/mL) + Finasteride (high)           3
+> 
+> # Check data structure
+> str(Fetal_Fetal_Cohort)
+tibble [90 × 14] (S3: tbl_df/tbl/data.frame)
+ $ Dam_ID             : Factor w/ 32 levels "5943","5950",..: 21 21 21 12 15 14 25 24 27 3 ...
+ $ Group              : Factor w/ 3 levels "1Control","2Finasteride (high)",..: 1 1 1 1 1 1 1 1 1 1 ...
+ $ Cohort_number      : int [1:90] 4 4 4 4 4 4 4 4 4 2 ...
+ $ Fetus_ID           : chr [1:90] "BC432F2" "BC432F3" "BC432F4" "BC421F3" ...
+ $ Sex                : Factor w/ 2 levels "Female","Male": 1 1 1 1 1 1 1 1 1 1 ...
+ $ Body_weight        : num [1:90] 4.4 4.13 4 3.28 4.19 4.81 4.67 4.5 5.75 4 ...
+ $ CRL_length         : num [1:90] 36.7 36 36.1 32.2 36.5 ...
+ $ BPD_length         : num [1:90] 11.05 9.75 9.77 9.35 10.5 ...
+ $ ABD_length         : num [1:90] 11.7 10.7 11.4 11 12 ...
+ $ Brain_Body_ratio   : num [1:90] 0.077 0.097 0.1 0.101 0.095 0.085 0.086 0.096 0.078 0.1 ...
+ $ Brain_weight       : num [1:90] 0.34 0.4 0.4 0.33 0.4 0.41 0.4 0.43 0.45 0.4 ...
+ $ Placenta_weight    : num [1:90] 0.57 0.73 0.66 0.6 0.59 0.71 0.65 0.76 0.66 0.85 ...
+ $ Placenta_Body_Ratio: num [1:90] 0.13 0.177 0.165 0.183 0.141 ...
+ $ Litter_Size        : int [1:90] 4 4 4 3 3 2 2 3 2 4 ...
+> 
+> 
+> 
+> # FETAL_BODY WEIGHT ANALYSIS
+> 
+> 
+> # Fit linear mixed-effects model
+> 
+> model_body_weight <- lmer(
++   Body_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_body_weight)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Body_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: 110.3
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-2.1214 -0.4904 -0.0068  0.5543  3.2385 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ Dam_ID   (Intercept) 0.2448   0.4948  
+ Residual             0.0869   0.2948  
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                          Estimate Std. Error      df t value Pr(>|t|)    
+(Intercept)                                 5.1216     0.3389 29.8746  15.113 1.56e-15 ***
+Group2Finasteride (high)                   -0.3377     0.2120 26.6513  -1.593   0.1231    
+Group3Allo (10mg/mL) + Finasteride (high)   0.3933     0.2478 26.4401   1.587   0.1243    
+Litter_Size                                -0.1995     0.1077 28.0590  -1.852   0.0746 .  
+SexMale                                     0.1365     0.0789 64.5577   1.730   0.0883 .  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.275                     
+G3A(10/L+F( -0.234  0.413              
+Litter_Size -0.890 -0.035 -0.032       
+SexMale     -0.115  0.040  0.047 -0.032
+> 
+> # Assess significance of all fixed effects
+> anova_body_weight <- anova(
++   model_body_weight,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_body_weight)
+Type II Analysis of Variance Table with Satterthwaite's method
+             Sum Sq Mean Sq NumDF  DenDF F value  Pr(>F)  
+Group       0.74847 0.37423     2 26.483  4.3067 0.02402 *
+Litter_Size 0.29800 0.29800     1 28.059  3.4294 0.07459 .
+Sex         0.26021 0.26021     1 64.558  2.9945 0.08832 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_body_weight)
+                              (Intercept)                  Group2Finasteride (high) 
+                                5.1215591                                -0.3376782 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                                0.3933068                                -0.1995064 
+                                  SexMale 
+                                0.1365278 
+> 
+> # Coefficient estimates and significance
+> summary(model_body_weight)$coefficients
+                                            Estimate Std. Error       df   t value     Pr(>|t|)
+(Intercept)                                5.1215591 0.33888481 29.87458 15.112979 1.558037e-15
+Group2Finasteride (high)                  -0.3376782 0.21203674 26.65132 -1.592546 1.230549e-01
+Group3Allo (10mg/mL) + Finasteride (high)  0.3933068 0.24778392 26.44015  1.587298 1.243337e-01
+Litter_Size                               -0.1995064 0.10773256 28.05897 -1.851867 7.459448e-02
+SexMale                                    0.1365278 0.07889653 64.55773  1.730467 8.832477e-02
+> 
+> # 95% confidence intervals
+> confint(model_body_weight, parm = "beta_", method = "Wald")
+                                                2.5 %     97.5 %
+(Intercept)                                4.45735705 5.78576109
+Group2Finasteride (high)                  -0.75326262 0.07790612
+Group3Allo (10mg/mL) + Finasteride (high) -0.09234074 0.87895439
+Litter_Size                               -0.41065834 0.01164551
+SexMale                                   -0.01810653 0.29116217
+> 
+> # Additive model using maximum likelihood
+> model_additive <- lmer(
++   Body_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction <- lmer(
++   Body_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction <- lmer(
++   Body_weight ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive, model_litter_interaction)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive: Body_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction: Body_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                         npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)  
+model_additive              7 112.85 130.35 -49.424   98.848                       
+model_litter_interaction    9 112.12 134.62 -47.060   94.119 4.7287  2    0.09401 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive, model_sex_interaction)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive: Body_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction: Body_weight ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                      npar    AIC    BIC  logLik deviance Chisq Df Pr(>Chisq)
+model_additive           7 112.85 130.35 -49.424   98.848                    
+model_sex_interaction    9 114.54 137.04 -48.269   96.538  2.31  2     0.3151
+> 
+> 
+> # Calculate adjusted estimated marginal means (comparisons between groups adjusting for covariates)
+> emm_body_weight <- emmeans(
++   model_body_weight,
++   ~ Group,
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display adjusted group means
+> summary(emm_body_weight)
+ Group                                emmean    SE   df lower.CL upper.CL
+ 1Control                               4.57 0.150 26.3     4.27     4.88
+ 2Finasteride (high)                    4.24 0.154 26.0     3.92     4.55
+ 3Allo (10mg/mL) + Finasteride (high)   4.97 0.200 26.1     4.56     5.38
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons
+> tukey_body <- pairs(
++   emm_body_weight,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(tukey_body, infer = c(TRUE, TRUE))
+ contrast                                                     estimate    SE   df lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                  0.338 0.212 26.6   -0.188    0.864   1.593
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))              -0.393 0.248 26.4   -1.008    0.222  -1.587
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))   -0.731 0.251 26.3   -1.354   -0.108  -2.913
+ p.value
+  0.2663
+  0.2686
+  0.0191
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> 
+> # FETAL_CRL_LENGTH ANALYSIS
+> 
+> 
+> # Fit linear mixed-effects model
+> 
+> model_CRL_length <- lmer(
++   CRL_length ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_CRL_length)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: CRL_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: 396.3
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.75570 -0.42836  0.01018  0.54587  1.37901 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ Dam_ID   (Intercept) 7.728    2.780   
+ Residual             2.609    1.615   
+Number of obs: 89, groups:  Dam_ID, 32
+
+Fixed effects:
+                                          Estimate Std. Error      df t value Pr(>|t|)    
+(Intercept)                                41.3487     1.8993 29.3650  21.771   <2e-16 ***
+Group2Finasteride (high)                   -1.8242     1.1877 26.0843  -1.536   0.1366    
+Group3Allo (10mg/mL) + Finasteride (high)   1.0898     1.3961 26.3841   0.781   0.4420    
+Litter_Size                                -1.1717     0.6043 27.6299  -1.939   0.0628 .  
+SexMale                                     0.4384     0.4331 62.6620   1.012   0.3153    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.274                     
+G3A(10/L+F( -0.226  0.411              
+Litter_Size -0.890 -0.035 -0.039       
+SexMale     -0.114  0.039  0.043 -0.030
+> 
+> # Assess significance of all fixed effects
+> anova_CRL_length <- anova(
++   model_CRL_length,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_CRL_length)
+Type II Analysis of Variance Table with Satterthwaite's method
+             Sum Sq Mean Sq NumDF  DenDF F value  Pr(>F)  
+Group       12.4069  6.2035     2 26.225  2.3776 0.11248  
+Litter_Size  9.8085  9.8085     1 27.630  3.7593 0.06279 .
+Sex          2.6737  2.6737     1 62.662  1.0247 0.31529  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_CRL_length)
+                              (Intercept)                  Group2Finasteride (high) 
+                               41.3486778                                -1.8242049 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                                1.0897911                                -1.1716845 
+                                  SexMale 
+                                0.4384424 
+> 
+> # Coefficient estimates and significance
+> summary(model_CRL_length)$coefficients
+                                            Estimate Std. Error       df    t value     Pr(>|t|)
+(Intercept)                               41.3486778  1.8992800 29.36495 21.7707122 1.142936e-19
+Group2Finasteride (high)                  -1.8242049  1.1876745 26.08434 -1.5359469 1.365937e-01
+Group3Allo (10mg/mL) + Finasteride (high)  1.0897911  1.3961113 26.38409  0.7805904 4.419910e-01
+Litter_Size                               -1.1716845  0.6043057 27.62991 -1.9388939 6.279020e-02
+SexMale                                    0.4384424  0.4331162 62.66197  1.0122973 3.152889e-01
+> 
+> # 95% confidence intervals
+> confint(model_CRL_length, parm = "beta_", method = "Wald")
+                                               2.5 %     97.5 %
+(Intercept)                               37.6261575 45.0711982
+Group2Finasteride (high)                  -4.1520041  0.5035942
+Group3Allo (10mg/mL) + Finasteride (high) -1.6465368  3.8261189
+Litter_Size                               -2.3561019  0.0127328
+SexMale                                   -0.4104498  1.2873346
+> 
+> # Additive model using maximum likelihood
+> model_additive_CRL_length <- lmer(
++   CRL_length ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_CRL_length <- lmer(
++   CRL_length ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_CRL_length <- lmer(
++   CRL_length ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_CRL_length, model_litter_interaction_CRL_length)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_CRL_length: CRL_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_CRL_length: CRL_length ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                    npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_CRL_length              7 416.08 433.50 -201.04   402.08                     
+model_litter_interaction_CRL_length    9 418.76 441.16 -200.38   400.76 1.3234  2      0.516
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_CRL_length, model_sex_interaction_CRL_length)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_CRL_length: CRL_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_CRL_length: CRL_length ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                 npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_CRL_length           7 416.08 433.50 -201.04   402.08                     
+model_sex_interaction_CRL_length    9 419.93 442.33 -200.96   401.93 0.1543  2     0.9257
+> 
+> 
+> 
+> # FETAL_BPD_LENGTH ANALYSIS
+> 
+> 
+> # Fit linear mixed-effects model
+> 
+> model_BPD_length <- lmer(
++   BPD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_BPD_length)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: BPD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: 223.8
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.34401 -0.55083 -0.03708  0.55328  2.98781 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ Dam_ID   (Intercept) 0.1511   0.3887  
+ Residual             0.5748   0.7581  
+Number of obs: 89, groups:  Dam_ID, 32
+
+Fixed effects:
+                                          Estimate Std. Error      df t value Pr(>|t|)    
+(Intercept)                                11.2396     0.4272 36.0500  26.313   <2e-16 ***
+Group2Finasteride (high)                   -0.5741     0.2439 24.5642  -2.354   0.0269 *  
+Group3Allo (10mg/mL) + Finasteride (high)  -0.4715     0.2876 24.2610  -1.640   0.1140    
+Litter_Size                                -0.1155     0.1294 28.8373  -0.893   0.3793    
+SexMale                                     0.1043     0.1796 82.6896   0.581   0.5630    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.265                     
+G3A(10/L+F( -0.207  0.413              
+Litter_Size -0.880 -0.041 -0.045       
+SexMale     -0.219  0.111  0.061 -0.053
+> 
+> # Assess significance of all fixed effects
+> anova_BPD_length <- anova(
++   model_BPD_length,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_BPD_length)
+Type II Analysis of Variance Table with Satterthwaite's method
+            Sum Sq Mean Sq NumDF  DenDF F value  Pr(>F)  
+Group       3.4950 1.74751     2 24.372  3.0404 0.06625 .
+Litter_Size 0.4582 0.45819     1 28.837  0.7972 0.37933  
+Sex         0.1938 0.19381     1 82.690  0.3372 0.56303  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_BPD_length)
+                              (Intercept)                  Group2Finasteride (high) 
+                               11.2395519                                -0.5741240 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                               -0.4714982                                -0.1154936 
+                                  SexMale 
+                                0.1042703 
+> 
+> # Coefficient estimates and significance
+> summary(model_BPD_length)$coefficients
+                                            Estimate Std. Error       df    t value     Pr(>|t|)
+(Intercept)                               11.2395519  0.4271533 36.05005 26.3126891 3.979263e-25
+Group2Finasteride (high)                  -0.5741240  0.2438635 24.56417 -2.3542846 2.687308e-02
+Group3Allo (10mg/mL) + Finasteride (high) -0.4714982  0.2875616 24.26098 -1.6396426 1.139836e-01
+Litter_Size                               -0.1154936  0.1293538 28.83726 -0.8928501 3.793281e-01
+SexMale                                    0.1042703  0.1795629 82.68957  0.5806893 5.630292e-01
+> 
+> # 95% confidence intervals
+> confint(model_BPD_length, parm = "beta_", method = "Wald")
+                                               2.5 %      97.5 %
+(Intercept)                               10.4023469 12.07675702
+Group2Finasteride (high)                  -1.0520877 -0.09616039
+Group3Allo (10mg/mL) + Finasteride (high) -1.0351085  0.09211211
+Litter_Size                               -0.3690224  0.13803527
+SexMale                                   -0.2476666  0.45620711
+> 
+> # Additive model using maximum likelihood
+> model_additive_BPD_length <- lmer(
++   BPD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_BPD_length <- lmer(
++   BPD_length ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_BPD_length <- lmer(
++   BPD_length ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_BPD_length, model_litter_interaction_BPD_length)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_BPD_length: BPD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_BPD_length: BPD_length ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                    npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)  
+model_additive_BPD_length              7 229.16 246.59 -107.58   215.16                       
+model_litter_interaction_BPD_length    9 228.47 250.87 -105.23   210.47 4.6949  2    0.09561 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_BPD_length, model_sex_interaction_BPD_length)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_BPD_length: BPD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_BPD_length: BPD_length ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                 npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_BPD_length           7 229.16 246.59 -107.58   215.16                     
+model_sex_interaction_BPD_length    9 232.60 254.99 -107.30   214.60 0.5681  2     0.7527
+> 
+> 
+> # Calculate adjusted estimated marginal means (comparisons between groups adjusting for covariates)
+> emm_BPD_length <- emmeans(
++   model_BPD_length,
++   ~ Group,
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display adjusted group means
+> summary(emm_BPD_length)
+ Group                                emmean    SE   df lower.CL upper.CL
+ 1Control                               10.9 0.171 23.8    10.58     11.3
+ 2Finasteride (high)                    10.4 0.174 22.9    10.00     10.7
+ 3Allo (10mg/mL) + Finasteride (high)   10.5 0.232 24.2     9.98     10.9
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons
+> tukey_BPD_length <- pairs(
++   emm_BPD_length,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(tukey_BPD_length, infer = c(TRUE, TRUE))
+ contrast                                                     estimate    SE   df lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                  0.574 0.244 24.6   -0.034    1.182   2.354
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))               0.471 0.288 24.3   -0.246    1.189   1.640
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))   -0.103 0.290 24.2   -0.827    0.622  -0.353
+ p.value
+  0.0668
+  0.2487
+  0.9336
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> 
+> # FETAL_ABD_LENGTH ANALYSIS
+> 
+> # Fit linear mixed-effects model
+> 
+> model_ABD_length <- lmer(
++   ABD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_ABD_length)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: ABD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: 260.6
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-2.5244 -0.5138 -0.1029  0.5868  1.7777 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ Dam_ID   (Intercept) 0.3702   0.6085  
+ Residual             0.8556   0.9250  
+Number of obs: 88, groups:  Dam_ID, 31
+
+Fixed effects:
+                                          Estimate Std. Error      df t value Pr(>|t|)    
+(Intercept)                                12.1224     0.5849 35.1059  20.724   <2e-16 ***
+Group2Finasteride (high)                    0.2037     0.3356 25.2648   0.607   0.5493    
+Group3Allo (10mg/mL) + Finasteride (high)   0.7021     0.4079 23.8199   1.721   0.0982 .  
+Litter_Size                                -0.1147     0.1789 28.7817  -0.641   0.5264    
+SexMale                                     0.2795     0.2268 78.9345   1.232   0.2214    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.263                     
+G3A(10/L+F( -0.161  0.399              
+Litter_Size -0.885 -0.038 -0.081       
+SexMale     -0.216  0.095  0.034 -0.032
+> 
+> # Assess significance of all fixed effects
+> anova_ABD_length <- anova(
++   model_ABD_length,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_ABD_length)
+Type II Analysis of Variance Table with Satterthwaite's method
+             Sum Sq Mean Sq NumDF  DenDF F value Pr(>F)
+Group       2.54095 1.27048     2 24.400  1.4848 0.2463
+Litter_Size 0.35196 0.35196     1 28.782  0.4113 0.5264
+Sex         1.29971 1.29971     1 78.935  1.5190 0.2214
+> 
+> # Fixed-effect coefficients
+> fixef(model_ABD_length)
+                              (Intercept)                  Group2Finasteride (high) 
+                               12.1223659                                 0.2036765 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                                0.7020634                                -0.1147354 
+                                  SexMale 
+                                0.2795431 
+> 
+> # Coefficient estimates and significance
+> summary(model_ABD_length)$coefficients
+                                            Estimate Std. Error       df    t value     Pr(>|t|)
+(Intercept)                               12.1223659  0.5849369 35.10588 20.7242299 2.838918e-21
+Group2Finasteride (high)                   0.2036765  0.3355996 25.26477  0.6069033 5.493308e-01
+Group3Allo (10mg/mL) + Finasteride (high)  0.7020634  0.4079231 23.81986  1.7210678 9.820403e-02
+Litter_Size                               -0.1147354  0.1788938 28.78167 -0.6413602 5.263636e-01
+SexMale                                    0.2795431  0.2268143 78.93454  1.2324753 2.214300e-01
+> 
+> # 95% confidence intervals
+> confint(model_ABD_length, parm = "beta_", method = "Wald")
+                                                2.5 %     97.5 %
+(Intercept)                               10.97591074 13.2688211
+Group2Finasteride (high)                  -0.45408660  0.8614396
+Group3Allo (10mg/mL) + Finasteride (high) -0.09745128  1.5015781
+Litter_Size                               -0.46536086  0.2358901
+SexMale                                   -0.16500487  0.7240910
+> 
+> # Additive model using maximum likelihood
+> model_additive_ABD_length <- lmer(
++   ABD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_ABD_length <- lmer(
++   ABD_length ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_ABD_length <- lmer(
++   ABD_length ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_ABD_length, model_litter_interaction_ABD_length)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_ABD_length: ABD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_ABD_length: ABD_length ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                    npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_ABD_length              7 269.02 286.37 -127.51   255.03                     
+model_litter_interaction_ABD_length    9 271.42 293.72 -126.71   253.42 1.6049  2     0.4482
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_ABD_length, model_sex_interaction_ABD_length)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_ABD_length: ABD_length ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_ABD_length: ABD_length ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                 npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_ABD_length           7 269.02 286.37 -127.51   255.03                     
+model_sex_interaction_ABD_length    9 272.55 294.85 -127.28   254.55 0.4754  2     0.7884
+> 
+> 
+> # FETAL_Brain_Body_ratio ANALYSIS
+> 
+> # Fit linear mixed-effects model
+> 
+> model_Brain_Body_ratio <- lmer(
++   Brain_Body_ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_Brain_Body_ratio)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Brain_Body_ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: -576.6
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.55327 -0.38780  0.09379  0.51879  1.64092 
+
+Random effects:
+ Groups   Name        Variance  Std.Dev.
+ Dam_ID   (Intercept) 2.984e-05 0.005463
+ Residual             3.714e-05 0.006094
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                            Estimate Std. Error         df t value Pr(>|t|)    
+(Intercept)                                8.359e-02  4.449e-03  3.156e+01  18.789   <2e-16 ***
+Group2Finasteride (high)                  -5.025e-05  2.673e-03  2.463e+01  -0.019    0.985    
+Group3Allo (10mg/mL) + Finasteride (high) -2.320e-03  3.115e-03  2.423e+01  -0.745    0.464    
+Litter_Size                                2.118e-03  1.383e-03  2.735e+01   1.532    0.137    
+SexMale                                   -4.329e-04  1.539e-03  7.538e+01  -0.281    0.779    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.270                     
+G3A(10/L+F( -0.237  0.416              
+Litter_Size -0.883 -0.038 -0.028       
+SexMale     -0.172  0.075  0.068 -0.050
+> 
+> # Assess significance of all fixed effects
+> anova_Brain_Body_ratio <- anova(
++   model_Brain_Body_ratio,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Brain_Body_ratio)
+Type II Analysis of Variance Table with Satterthwaite's method
+                Sum Sq    Mean Sq NumDF  DenDF F value Pr(>F)
+Group       2.4420e-05 1.2210e-05     2 24.310  0.3287 0.7230
+Litter_Size 8.7199e-05 8.7199e-05     1 27.353  2.3477 0.1370
+Sex         2.9360e-06 2.9360e-06     1 75.380  0.0791 0.7793
+> 
+> # Fixed-effect coefficients
+> fixef(model_Brain_Body_ratio)
+                              (Intercept)                  Group2Finasteride (high) 
+                             0.0835870734                             -0.0000502543 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                            -0.0023197620                              0.0021183833 
+                                  SexMale 
+                            -0.0004328652 
+> 
+> # Coefficient estimates and significance
+> summary(model_Brain_Body_ratio)$coefficients
+                                               Estimate  Std. Error       df     t value     Pr(>|t|)
+(Intercept)                                0.0835870734 0.004448725 31.56079 18.78899425 1.074677e-18
+Group2Finasteride (high)                  -0.0000502543 0.002672633 24.63366 -0.01880329 9.851495e-01
+Group3Allo (10mg/mL) + Finasteride (high) -0.0023197620 0.003114594 24.23426 -0.74480409 4.635524e-01
+Litter_Size                                0.0021183833 0.001382562 27.35270  1.53221611 1.369547e-01
+SexMale                                   -0.0004328652 0.001539487 75.38045 -0.28117502 7.793465e-01
+> 
+> # 95% confidence intervals
+> confint(model_Brain_Body_ratio, parm = "beta_", method = "Wald")
+                                                  2.5 %      97.5 %
+(Intercept)                                0.0748677321 0.092306415
+Group2Finasteride (high)                  -0.0052885188 0.005188010
+Group3Allo (10mg/mL) + Finasteride (high) -0.0084242532 0.003784729
+Litter_Size                               -0.0005913878 0.004828154
+SexMale                                   -0.0034502037 0.002584473
+> 
+> # Additive model using maximum likelihood
+> model_additive_Brain_Body_ratio <- lmer(
++   Brain_Body_ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Brain_Body_ratio <- lmer(
++   Brain_Body_ratio ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_Brain_Body_ratio <- lmer(
++   Brain_Body_ratio ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_Brain_Body_ratio, model_litter_interaction_Brain_Body_ratio)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Brain_Body_ratio: Brain_Body_ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_Brain_Body_ratio: Brain_Body_ratio ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                          npar     AIC     BIC logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_Brain_Body_ratio              7 -617.00 -599.51 315.50  -631.00                     
+model_litter_interaction_Brain_Body_ratio    9 -614.94 -592.44 316.47  -632.94 1.9318  2     0.3806
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_Brain_Body_ratio, model_sex_interaction_Brain_Body_ratio)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Brain_Body_ratio: Brain_Body_ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_Brain_Body_ratio: Brain_Body_ratio ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                       npar     AIC     BIC logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_Brain_Body_ratio           7 -617.00 -599.51  315.5  -631.00                     
+model_sex_interaction_Brain_Body_ratio    9 -613.59 -591.09  315.8  -631.59 0.5868  2     0.7457
+> 
+> 
+> 
+> # FETAL_Brain_weight ANALYSIS
+> 
+> # Fit linear mixed-effects model
+> 
+> model_Brain_weight <- lmer(
++   Brain_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_Brain_weight)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Brain_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: -348.2
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-2.6338 -0.4734  0.1346  0.5088  1.8552 
+
+Random effects:
+ Groups   Name        Variance  Std.Dev.
+ Dam_ID   (Intercept) 0.0005380 0.02320 
+ Residual             0.0005131 0.02265 
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                           Estimate Std. Error        df t value Pr(>|t|)    
+(Intercept)                                0.429595   0.017984 34.026281  23.888   <2e-16 ***
+Group2Finasteride (high)                  -0.028354   0.010914 27.680893  -2.598   0.0148 *  
+Group3Allo (10mg/mL) + Finasteride (high)  0.021025   0.012727 27.309446   1.652   0.1100    
+Litter_Size                               -0.008444   0.005621 30.253824  -1.502   0.1434    
+SexMale                                    0.008387   0.005808 74.124692   1.444   0.1529    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.271                     
+G3A(10/L+F( -0.236  0.416              
+Litter_Size -0.885 -0.037 -0.029       
+SexMale     -0.160  0.067  0.064 -0.046
+> 
+> # Assess significance of all fixed effects
+> anova_Brain_weight <- anova(
++   model_Brain_weight,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Brain_weight)
+Type II Analysis of Variance Table with Satterthwaite's method
+               Sum Sq   Mean Sq NumDF  DenDF F value   Pr(>F)   
+Group       0.0080922 0.0040461     2 27.376  7.8858 0.001974 **
+Litter_Size 0.0011578 0.0011578     1 30.254  2.2566 0.143417   
+Sex         0.0010700 0.0010700     1 74.125  2.0854 0.152930   
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Brain_weight)
+                              (Intercept)                  Group2Finasteride (high) 
+                               0.42959498                               -0.02835438 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                               0.02102526                               -0.00844381 
+                                  SexMale 
+                               0.00838750 
+> 
+> # Coefficient estimates and significance
+> summary(model_Brain_weight)$coefficients
+                                             Estimate  Std. Error       df   t value     Pr(>|t|)
+(Intercept)                                0.42959498 0.017983929 34.02628 23.887715 7.648369e-23
+Group2Finasteride (high)                  -0.02835438 0.010913605 27.68089 -2.598077 1.484999e-02
+Group3Allo (10mg/mL) + Finasteride (high)  0.02102526 0.012727016 27.30945  1.652018 1.099845e-01
+Litter_Size                               -0.00844381 0.005621030 30.25382 -1.502182 1.434169e-01
+SexMale                                    0.00838750 0.005808201 74.12469  1.444079 1.529304e-01
+> 
+> # 95% confidence intervals
+> confint(model_Brain_weight, parm = "beta_", method = "Wald")
+                                                 2.5 %       97.5 %
+(Intercept)                                0.394347126  0.464842833
+Group2Finasteride (high)                  -0.049744655 -0.006964111
+Group3Allo (10mg/mL) + Finasteride (high) -0.003919235  0.045969749
+Litter_Size                               -0.019460827  0.002573206
+SexMale                                   -0.002996365  0.019771365
+> 
+> # Additive model using maximum likelihood
+> model_additive_Brain_weight <- lmer(
++   Brain_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Brain_weight <- lmer(
++   Brain_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_Brain_weight <- lmer(
++   Brain_weight ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_Brain_weight, model_litter_interaction_Brain_weight)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Brain_weight: Brain_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_Brain_weight: Brain_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                      npar     AIC     BIC logLik deviance  Chisq Df Pr(>Chisq)  
+model_additive_Brain_weight              7 -374.66 -357.16 194.33  -388.66                       
+model_litter_interaction_Brain_weight    9 -377.21 -354.71 197.60  -395.21 6.5483  2    0.03785 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_Brain_weight, model_sex_interaction_Brain_weight)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Brain_weight: Brain_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_Brain_weight: Brain_weight ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                   npar     AIC     BIC logLik deviance  Chisq Df Pr(>Chisq)  
+model_additive_Brain_weight           7 -374.66 -357.16 194.33  -388.66                       
+model_sex_interaction_Brain_weight    9 -375.27 -352.77 196.63  -393.27 4.6083  2    0.09984 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> 
+> # Calculate adjusted estimated marginal means (comparisons between groups adjusting for covariates)
+> emm_Brain_weight <- emmeans(
++   model_Brain_weight,
++   ~ Group,
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display adjusted group means
+> summary(emm_Brain_weight)
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.408 0.00770 27.1    0.392    0.423
+ 2Finasteride (high)                   0.379 0.00789 26.5    0.363    0.396
+ 3Allo (10mg/mL) + Finasteride (high)  0.429 0.01030 26.7    0.408    0.450
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons
+> tukey_Brain_weight <- pairs(
++   emm_Brain_weight,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(tukey_Brain_weight, infer = c(TRUE, TRUE))
+ contrast                                                     estimate     SE   df lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                 0.0284 0.0109 27.7  0.00133   0.0554   2.598
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             -0.0210 0.0127 27.3 -0.05256   0.0105  -1.652
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))  -0.0494 0.0129 27.1 -0.08128  -0.0175  -3.837
+ p.value
+  0.0383
+  0.2417
+  0.0019
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> 
+> 
+> 
+> 
+> # Fit final interaction model using REML
+> model_Brain_weight_final <- lmer(
++   Brain_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_Brain_weight_final)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Brain_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: -340.2
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-2.4806 -0.4709  0.1439  0.6041  1.8762 
+
+Random effects:
+ Groups   Name        Variance  Std.Dev.
+ Dam_ID   (Intercept) 0.0004665 0.02160 
+ Residual             0.0005060 0.02249 
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                                       Estimate Std. Error        df t value Pr(>|t|)    
+(Intercept)                                            0.468948   0.025075 34.247554  18.702  < 2e-16 ***
+Group2Finasteride (high)                              -0.113525   0.036586 34.159640  -3.103  0.00383 ** 
+Group3Allo (10mg/mL) + Finasteride (high)             -0.016600   0.043492 31.120826  -0.382  0.70528    
+Litter_Size                                           -0.022548   0.008346 30.263564  -2.702  0.01119 *  
+SexMale                                                0.010006   0.005852 72.252221   1.710  0.09160 .  
+Group2Finasteride (high):Litter_Size                   0.029487   0.012114 31.081185   2.434  0.02087 *  
+Group3Allo (10mg/mL) + Finasteride (high):Litter_Size  0.013241   0.014344 28.252046   0.923  0.36377    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+               (Intr) Gr2F() Gr3A(10/L)+F() Lttr_S SexMal G2F():
+Grp2Fn(hgh)    -0.670                                           
+Gr3A(10/L)+F() -0.584  0.380                                    
+Litter_Size    -0.947  0.657  0.542                             
+SexMale        -0.096 -0.090  0.129         -0.052              
+Grp2F():L_S     0.645 -0.959 -0.364         -0.693  0.114       
+G3A(10/L)+F():  0.565 -0.369 -0.961         -0.574 -0.114  0.387
+> 
+> # Assess fixed effects and interaction
+> anova_Brain_weight_final <- anova(
++   model_Brain_weight_final,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Brain_weight_final)
+Type II Analysis of Variance Table with Satterthwaite's method
+                     Sum Sq   Mean Sq NumDF  DenDF F value  Pr(>F)  
+Group             0.0052475 0.0026238     2 32.655  5.1853 0.01107 *
+Litter_Size       0.0013161 0.0013161     1 29.633  2.6009 0.11740  
+Sex               0.0014792 0.0014792     1 72.252  2.9233 0.09160 .
+Group:Litter_Size 0.0029983 0.0014991     2 29.768  2.9627 0.06707 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Brain_weight_final)
+                                          (Intercept)                              Group2Finasteride (high) 
+                                           0.46894830                                           -0.11352542 
+            Group3Allo (10mg/mL) + Finasteride (high)                                           Litter_Size 
+                                          -0.01660044                                           -0.02254804 
+                                              SexMale                  Group2Finasteride (high):Litter_Size 
+                                           0.01000632                                            0.02948691 
+Group3Allo (10mg/mL) + Finasteride (high):Litter_Size 
+                                           0.01324116 
+> 
+> # 95% confidence intervals
+> confint(
++   model_Brain_weight_final,
++   parm = "beta_",
++   method = "Wald"
++ )
+                                                             2.5 %       97.5 %
+(Intercept)                                            0.419802995  0.518093608
+Group2Finasteride (high)                              -0.185233569 -0.041817263
+Group3Allo (10mg/mL) + Finasteride (high)             -0.101842430  0.068641540
+Litter_Size                                           -0.038905112 -0.006190965
+SexMale                                               -0.001464210  0.021476848
+Group2Finasteride (high):Litter_Size                   0.005744203  0.053229624
+Group3Allo (10mg/mL) + Finasteride (high):Litter_Size -0.014872927  0.041355241
+> 
+> 
+> # Estimate regression slopes for each treatment group
+> trends_Brain_weight <- emtrends(
++   model_Brain_weight_final,
++   ~ Group,
++   var = "Litter_Size",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display slopes, confidence intervals and p-values
+> summary(
++   trends_Brain_weight,
++   infer = c(TRUE, TRUE)
++ )
+ Group                                Litter_Size.trend      SE   df lower.CL upper.CL t.ratio p.value
+ 1Control                                      -0.02255 0.00835 30.3  -0.0396 -0.00551  -2.702  0.0112
+ 2Finasteride (high)                            0.00694 0.00873 31.6  -0.0109  0.02474   0.795  0.4328
+ 3Allo (10mg/mL) + Finasteride (high)          -0.00931 0.01170 27.7  -0.0334  0.01476  -0.793  0.4348
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Compare regression slopes between treatment groups
+> tukey_trends_Brain_weight <- pairs(
++   trends_Brain_weight,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc comparisons
+> summary(
++   tukey_trends_Brain_weight,
++   infer = c(TRUE, TRUE)
++ )
+ contrast                                                     estimate     SE   df lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                -0.0295 0.0121 31.1  -0.0593 0.000324  -2.434
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             -0.0132 0.0143 28.2  -0.0487 0.022234  -0.923
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))   0.0162 0.0148 29.8  -0.0202 0.052667   1.100
+ p.value
+  0.0530
+  0.6305
+  0.5215
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> # Estimated marginal means at specific litter sizes
+> emm_Brain_weight_final <- emmeans(
++   model_Brain_weight_final,
++   ~ Group | Litter_Size,
++   at = list(Litter_Size = c(2, 3, 4)),
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Estimated marginal means at specific litter sizes
+> emm_Brain_weight_final <- emmeans(
++   model_Brain_weight_final,
++   ~ Group | Litter_Size,
++   at = list(Litter_Size = c(2, 3, 4)),
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display adjusted group means
+> summary(emm_Brain_weight_final)
+Litter_Size = 2:
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.429 0.01020 35.2    0.408    0.450
+ 2Finasteride (high)                   0.374 0.01100 35.9    0.352    0.397
+ 3Allo (10mg/mL) + Finasteride (high)  0.439 0.01460 31.9    0.409    0.468
+
+Litter_Size = 3:
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.406 0.00728 26.1    0.391    0.421
+ 2Finasteride (high)                   0.381 0.00745 25.9    0.366    0.397
+ 3Allo (10mg/mL) + Finasteride (high)  0.429 0.00971 25.7    0.409    0.449
+
+Litter_Size = 4:
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.384 0.01190 24.3    0.359    0.408
+ 2Finasteride (high)                   0.388 0.01190 24.4    0.364    0.413
+ 3Allo (10mg/mL) + Finasteride (high)  0.420 0.01590 23.4    0.387    0.453
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons
+> tukey_Brain_weight_final <- pairs(
++   emm_Brain_weight_final,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(
++   tukey_Brain_weight_final,
++   infer = c(TRUE, TRUE)
++ )
+Litter_Size = 2:
+ contrast                                                     estimate     SE   df  lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                0.05455 0.0150 35.3  0.017849  0.09125   3.636
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))            -0.00988 0.0178 33.3 -0.053560  0.03380  -0.555
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high)) -0.06443 0.0184 33.8 -0.109455 -0.01941  -3.508
+ p.value
+  0.0025
+  0.8447
+  0.0036
+
+Litter_Size = 3:
+ contrast                                                     estimate     SE   df  lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                0.02506 0.0104 26.0 -0.000832  0.05096   2.405
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))            -0.02312 0.0121 25.8 -0.053285  0.00704  -1.906
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high)) -0.04819 0.0122 25.8 -0.078613 -0.01776  -3.938
+ p.value
+  0.0592
+  0.1573
+  0.0016
+
+Litter_Size = 4:
+ contrast                                                     estimate     SE   df  lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                               -0.00442 0.0169 24.6 -0.046555  0.03771  -0.262
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))            -0.03636 0.0197 23.2 -0.085712  0.01298  -1.844
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high)) -0.03194 0.0200 24.1 -0.081766  0.01788  -1.600
+ p.value
+  0.9630
+  0.1776
+  0.2648
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> # Display adjusted group means
+> summary(emm_Brain_weight_final)
+Litter_Size = 2:
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.429 0.01020 35.2    0.408    0.450
+ 2Finasteride (high)                   0.374 0.01100 35.9    0.352    0.397
+ 3Allo (10mg/mL) + Finasteride (high)  0.439 0.01460 31.9    0.409    0.468
+
+Litter_Size = 3:
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.406 0.00728 26.1    0.391    0.421
+ 2Finasteride (high)                   0.381 0.00745 25.9    0.366    0.397
+ 3Allo (10mg/mL) + Finasteride (high)  0.429 0.00971 25.7    0.409    0.449
+
+Litter_Size = 4:
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.384 0.01190 24.3    0.359    0.408
+ 2Finasteride (high)                   0.388 0.01190 24.4    0.364    0.413
+ 3Allo (10mg/mL) + Finasteride (high)  0.420 0.01590 23.4    0.387    0.453
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons
+> tukey_Brain_weight_final <- pairs(
++   emm_Brain_weight_final,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(
++   tukey_Brain_weight_final,
++   infer = c(TRUE, TRUE)
++ )
+Litter_Size = 2:
+ contrast                                                     estimate     SE   df  lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                0.05455 0.0150 35.3  0.017849  0.09125   3.636
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))            -0.00988 0.0178 33.3 -0.053560  0.03380  -0.555
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high)) -0.06443 0.0184 33.8 -0.109455 -0.01941  -3.508
+ p.value
+  0.0025
+  0.8447
+  0.0036
+
+Litter_Size = 3:
+ contrast                                                     estimate     SE   df  lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                0.02506 0.0104 26.0 -0.000832  0.05096   2.405
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))            -0.02312 0.0121 25.8 -0.053285  0.00704  -1.906
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high)) -0.04819 0.0122 25.8 -0.078613 -0.01776  -3.938
+ p.value
+  0.0592
+  0.1573
+  0.0016
+
+Litter_Size = 4:
+ contrast                                                     estimate     SE   df  lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                               -0.00442 0.0169 24.6 -0.046555  0.03771  -0.262
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))            -0.03636 0.0197 23.2 -0.085712  0.01298  -1.844
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high)) -0.03194 0.0200 24.1 -0.081766  0.01788  -1.600
+ p.value
+  0.9630
+  0.1776
+  0.2648
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> 
+> # FETAL_Placenta_weight ANALYSIS
+> 
+> # Fit linear mixed-effects model
+> 
+> model_Placenta_weight <- lmer(
++   Placenta_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_Placenta_weight)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Placenta_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: -134.1
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-1.50166 -0.59440 -0.02387  0.61730  2.47129 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ Dam_ID   (Intercept) 0.006644 0.08151 
+ Residual             0.006384 0.07990 
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                           Estimate Std. Error        df t value Pr(>|t|)    
+(Intercept)                                0.541067   0.063280 35.276133   8.550 4.04e-10 ***
+Group2Finasteride (high)                  -0.048735   0.038391 28.804753  -1.269    0.214    
+Group3Allo (10mg/mL) + Finasteride (high) -0.033873   0.044769 28.424219  -0.757    0.456    
+Litter_Size                                0.031586   0.019776 31.434033   1.597    0.120    
+SexMale                                   -0.003328   0.020480 74.748858  -0.162    0.871    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.271                     
+G3A(10/L+F( -0.236  0.416              
+Litter_Size -0.885 -0.037 -0.029       
+SexMale     -0.161  0.067  0.064 -0.046
+> 
+> # Assess significance of all fixed effects
+> anova_Placenta_weight <- anova(
++   model_Placenta_weight,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Placenta_weight)
+Type II Analysis of Variance Table with Satterthwaite's method
+               Sum Sq   Mean Sq NumDF  DenDF F value Pr(>F)
+Group       0.0106928 0.0053464     2 28.493  0.8374 0.4432
+Litter_Size 0.0162868 0.0162868     1 31.434  2.5511 0.1202
+Sex         0.0001685 0.0001685     1 74.749  0.0264 0.8714
+> 
+> # Fixed-effect coefficients
+> fixef(model_Placenta_weight)
+                              (Intercept)                  Group2Finasteride (high) 
+                              0.541066891                              -0.048735187 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                             -0.033872726                               0.031585652 
+                                  SexMale 
+                             -0.003327609 
+> 
+> # Coefficient estimates and significance
+> summary(model_Placenta_weight)$coefficients
+                                              Estimate Std. Error       df    t value     Pr(>|t|)
+(Intercept)                                0.541066891 0.06327984 35.27613  8.5503838 4.043880e-10
+Group2Finasteride (high)                  -0.048735187 0.03839087 28.80475 -1.2694474 2.144426e-01
+Group3Allo (10mg/mL) + Finasteride (high) -0.033872726 0.04476908 28.42422 -0.7566099 4.555095e-01
+Litter_Size                                0.031585652 0.01977554 31.43403  1.5972078 1.202249e-01
+SexMale                                   -0.003327609 0.02047975 74.74886 -0.1624829 8.713641e-01
+> 
+> # 95% confidence intervals
+> confint(model_Placenta_weight, parm = "beta_", method = "Wald")
+                                                2.5 %     97.5 %
+(Intercept)                                0.41704069 0.66509309
+Group2Finasteride (high)                  -0.12397990 0.02650953
+Group3Allo (10mg/mL) + Finasteride (high) -0.12161851 0.05387306
+Litter_Size                               -0.00717370 0.07034500
+SexMale                                   -0.04346719 0.03681197
+> 
+> # Additive model using maximum likelihood
+> model_additive_Placenta_weight <- lmer(
++   Placenta_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Placenta_weight <- lmer(
++   Placenta_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_Placenta_weight <- lmer(
++   Placenta_weight ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_Placenta_weight, model_litter_interaction_Placenta_weight)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Placenta_weight: Placenta_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_Placenta_weight: Placenta_weight ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                         npar     AIC     BIC logLik deviance Chisq Df Pr(>Chisq)  
+model_additive_Placenta_weight              7 -147.93 -130.43 80.963  -161.93                      
+model_litter_interaction_Placenta_weight    9 -149.38 -126.88 83.690  -167.38 5.455  2    0.06538 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_Placenta_weight, model_sex_interaction_Placenta_weight)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Placenta_weight: Placenta_weight ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_Placenta_weight: Placenta_weight ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                      npar     AIC     BIC logLik deviance Chisq Df Pr(>Chisq)
+model_additive_Placenta_weight           7 -147.93 -130.43 80.963  -161.93                    
+model_sex_interaction_Placenta_weight    9 -146.19 -123.69 82.095  -164.19 2.264  2     0.3224
+> 
+> 
+> # Calculate adjusted estimated marginal means (comparisons between groups adjusting for covariates)
+> emm_Placenta_weight <- emmeans(
++   model_Placenta_weight,
++   ~ Group,
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display adjusted group means
+> summary(emm_Placenta_weight)
+ Group                                emmean     SE   df lower.CL upper.CL
+ 1Control                              0.637 0.0271 28.2    0.582    0.692
+ 2Finasteride (high)                   0.588 0.0278 27.6    0.531    0.645
+ 3Allo (10mg/mL) + Finasteride (high)  0.603 0.0361 27.8    0.529    0.677
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons
+> tukey_Placenta_weight <- pairs(
++   emm_Placenta_weight,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(tukey_Placenta_weight, infer = c(TRUE, TRUE))
+ contrast                                                     estimate     SE   df lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                 0.0487 0.0384 28.8  -0.0461   0.1436   1.269
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))              0.0339 0.0448 28.4  -0.0768   0.1446   0.757
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))  -0.0149 0.0453 28.2  -0.1268   0.0971  -0.328
+ p.value
+  0.4234
+  0.7321
+  0.9424
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> 
+> 
+> 
+> 
+> # FETAL_Placenta_Body_Ratio ANALYSIS
+> 
+> # Fit linear mixed-effects model
+> 
+> model_Placenta_Body_Ratio <- lmer(
++   Placenta_Body_Ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_Placenta_Body_Ratio)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Placenta_Body_Ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: -378.1
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.20750 -0.54330  0.01096  0.50797  2.01788 
+
+Random effects:
+ Groups   Name        Variance  Std.Dev.
+ Dam_ID   (Intercept) 0.0003857 0.01964 
+ Residual             0.0003591 0.01895 
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                           Estimate Std. Error        df t value Pr(>|t|)    
+(Intercept)                                0.103715   0.015165 35.676991   6.839 5.59e-08 ***
+Group2Finasteride (high)                  -0.002960   0.009211 29.279120  -0.321  0.75023    
+Group3Allo (10mg/mL) + Finasteride (high) -0.018918   0.010742 28.901753  -1.761  0.08881 .  
+Litter_Size                                0.013149   0.004742 31.888577   2.773  0.00921 ** 
+SexMale                                   -0.004731   0.004865 74.678017  -0.972  0.33399    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh) -0.271                     
+G3A(10/L+F( -0.236  0.416              
+Litter_Size -0.885 -0.037 -0.029       
+SexMale     -0.159  0.066  0.064 -0.046
+> 
+> # Assess significance of all fixed effects
+> anova_Placenta_Body_Ratio <- anova(
++   model_Placenta_Body_Ratio,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Placenta_Body_Ratio)
+Type II Analysis of Variance Table with Satterthwaite's method
+                Sum Sq    Mean Sq NumDF  DenDF F value   Pr(>F)   
+Group       0.00118687 0.00059344     2 28.969  1.6525 0.209120   
+Litter_Size 0.00276069 0.00276069     1 31.889  7.6875 0.009208 **
+Sex         0.00033956 0.00033956     1 74.678  0.9455 0.333994   
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Placenta_Body_Ratio)
+                              (Intercept)                  Group2Finasteride (high) 
+                              0.103715311                              -0.002959995 
+Group3Allo (10mg/mL) + Finasteride (high)                               Litter_Size 
+                             -0.018917993                               0.013148889 
+                                  SexMale 
+                             -0.004731113 
+> 
+> # Coefficient estimates and significance
+> summary(model_Placenta_Body_Ratio)$coefficients
+                                              Estimate  Std. Error       df    t value     Pr(>|t|)
+(Intercept)                                0.103715311 0.015165241 35.67699  6.8390152 5.594861e-08
+Group2Finasteride (high)                  -0.002959995 0.009211193 29.27912 -0.3213477 7.502297e-01
+Group3Allo (10mg/mL) + Finasteride (high) -0.018917993 0.010742365 28.90175 -1.7610640 8.880595e-02
+Litter_Size                                0.013148889 0.004742381 31.88858  2.7726345 9.208104e-03
+SexMale                                   -0.004731113 0.004865431 74.67802 -0.9723935 3.339940e-01
+> 
+> # 95% confidence intervals
+> confint(model_Placenta_Body_Ratio, parm = "beta_", method = "Wald")
+                                                 2.5 %      97.5 %
+(Intercept)                                0.073991985 0.133438636
+Group2Finasteride (high)                  -0.021013601 0.015093610
+Group3Allo (10mg/mL) + Finasteride (high) -0.039972642 0.002136656
+Litter_Size                                0.003853993 0.022443784
+SexMale                                   -0.014267182 0.004804956
+> 
+> # Additive model using maximum likelihood
+> model_additive_Placenta_Body_Ratio <- lmer(
++   Placenta_Body_Ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Placenta_Body_Ratio <- lmer(
++   Placenta_Body_Ratio ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_Placenta_Body_Ratio <- lmer(
++   Placenta_Body_Ratio ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_Placenta_Body_Ratio, model_litter_interaction_Placenta_Body_Ratio)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Placenta_Body_Ratio: Placenta_Body_Ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_Placenta_Body_Ratio: Placenta_Body_Ratio ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                             npar    AIC    BIC logLik deviance  Chisq Df Pr(>Chisq)   
+model_additive_Placenta_Body_Ratio              7 -406.2 -388.7 210.10   -420.2                        
+model_litter_interaction_Placenta_Body_Ratio    9 -412.1 -389.6 215.05   -430.1 9.8998  2   0.007084 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_Placenta_Body_Ratio, model_sex_interaction_Placenta_Body_Ratio)
+Data: Fetal_Fetal_Cohort
+Models:
+model_additive_Placenta_Body_Ratio: Placenta_Body_Ratio ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_Placenta_Body_Ratio: Placenta_Body_Ratio ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                          npar     AIC     BIC logLik deviance  Chisq Df Pr(>Chisq)  
+model_additive_Placenta_Body_Ratio           7 -406.20 -388.70  210.1  -420.20                       
+model_sex_interaction_Placenta_Body_Ratio    9 -406.99 -384.49  212.5  -424.99 4.7928  2    0.09104 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> 
+> # Calculate adjusted estimated marginal means (comparisons between groups adjusting for covariates)
+> emm_Placenta_Body_Ratio <- emmeans(
++   model_Placenta_Body_Ratio,
++   ~ Group,
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display adjusted group means
+> summary(emm_Placenta_Body_Ratio)
+ Group                                emmean      SE   df lower.CL upper.CL
+ 1Control                              0.142 0.00650 28.7    0.129    0.155
+ 2Finasteride (high)                   0.139 0.00666 28.1    0.125    0.153
+ 3Allo (10mg/mL) + Finasteride (high)  0.123 0.00865 28.2    0.105    0.141
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons
+> tukey_Placenta_Body_Ratio <- pairs(
++   emm_Placenta_Body_Ratio,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(tukey_Placenta_Body_Ratio, infer = c(TRUE, TRUE))
+ contrast                                                     estimate      SE   df lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                0.00296 0.00921 29.3 -0.01978   0.0257   0.321
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             0.01892 0.01070 28.9 -0.00762   0.0455   1.761
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))  0.01596 0.01090 28.6 -0.01089   0.0428   1.469
+ p.value
+  0.9448
+  0.2005
+  0.3204
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> #Fit final interaction model using REML
+> 
+> model_Placenta_Body_Ratio_final <- lmer(
++   Placenta_Body_Ratio ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_Placenta_Body_Ratio_final)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Placenta_Body_Ratio ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+REML criterion at convergence: -372
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.17592 -0.56726 -0.01136  0.54103  2.03935 
+
+Random effects:
+ Groups   Name        Variance  Std.Dev.
+ Dam_ID   (Intercept) 0.0002783 0.01668 
+ Residual             0.0003580 0.01892 
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                                       Estimate Std. Error        df t value Pr(>|t|)    
+(Intercept)                                            0.060390   0.020028 35.041602   3.015 0.004752 ** 
+Group2Finasteride (high)                               0.079998   0.029219 34.836205   2.738 0.009673 ** 
+Group3Allo (10mg/mL) + Finasteride (high)              0.041591   0.034640 31.729111   1.201 0.238762    
+Litter_Size                                            0.028489   0.006641 30.556098   4.290 0.000166 ***
+SexMale                                               -0.005637   0.004884 73.719854  -1.154 0.252208    
+Group2Finasteride (high):Litter_Size                  -0.028722   0.009647 31.406149  -2.977 0.005560 ** 
+Group3Allo (10mg/mL) + Finasteride (high):Litter_Size -0.021068   0.011390 28.507585  -1.850 0.074763 .  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+               (Intr) Gr2F() Gr3A(10/L)+F() Lttr_S SexMal G2F():
+Grp2Fn(hgh)    -0.669                                           
+Gr3A(10/L)+F() -0.586  0.380                                    
+Litter_Size    -0.947  0.658  0.543                             
+SexMale        -0.102 -0.092  0.136         -0.053              
+Grp2F():L_S     0.643 -0.960 -0.363         -0.693  0.117       
+G3A(10/L)+F():  0.568 -0.369 -0.961         -0.575 -0.121  0.386
+> 
+> # Assess fixed effects and interaction
+> anova(
++   model_Placenta_Body_Ratio_final,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+Type II Analysis of Variance Table with Satterthwaite's method
+                     Sum Sq   Mean Sq NumDF  DenDF F value   Pr(>F)   
+Group             0.0026944 0.0013472     2 33.298  3.7632 0.033615 * 
+Litter_Size       0.0033975 0.0033975     1 29.915  9.4904 0.004404 **
+Sex               0.0004768 0.0004768     1 73.720  1.3318 0.252208   
+Group:Litter_Size 0.0033798 0.0016899     2 30.068  4.7205 0.016486 * 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> #Estimate regression slopes for each treatment group
+> trends_Placenta_Body_Ratio <- emtrends(
++   model_Placenta_Body_Ratio_final,
++   ~ Group,
++   var = "Litter_Size",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display regression slopes, confidence intervals and p-values
+> summary(
++   trends_Placenta_Body_Ratio,
++   infer = c(TRUE, TRUE)
++ )
+ Group                                Litter_Size.trend      SE   df lower.CL upper.CL t.ratio p.value
+ 1Control                                      0.028489 0.00664 30.6   0.0149   0.0420   4.290  0.0002
+ 2Finasteride (high)                          -0.000233 0.00696 32.0  -0.0144   0.0139  -0.033  0.9735
+ 3Allo (10mg/mL) + Finasteride (high)          0.007421 0.00932 27.9  -0.0117   0.0265   0.796  0.4326
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Compare regression slopes between treatment groups
+> tukey_trends_Placenta_Body_Ratio <- pairs(
++   trends_Placenta_Body_Ratio,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc comparisons
+> summary(
++   tukey_trends_Placenta_Body_Ratio,
++   infer = c(TRUE, TRUE)
++ )
+ contrast                                                     estimate      SE   df lower.CL upper.CL t.ratio
+ 1Control - 2Finasteride (high)                                0.02872 0.00965 31.4  0.00499   0.0524   2.977
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             0.02107 0.01140 28.5 -0.00709   0.0492   1.850
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high)) -0.00765 0.01170 30.1 -0.03661   0.0213  -0.652
+ p.value
+  0.0149
+  0.1720
+  0.7929
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
+> 
+> 
+> 
+> 
+> #Assess sex distribution
+> # Number of male and female fetuses per group
+> sex_table <- table(
++   Fetal_Fetal_Cohort$Group,
++   Fetal_Fetal_Cohort$Sex
++ )
+> 
+> print(sex_table)
+                                      
+                                       Female Male
+  1Control                                 13   23
+  2Finasteride (high)                      18   16
+  3Allo (10mg/mL) + Finasteride (high)      9   11
+> 
+> # Percentage of males and females per group
+> round(prop.table(sex_table, margin = 1) * 100, 2)
+                                      
+                                       Female  Male
+  1Control                              36.11 63.89
+  2Finasteride (high)                   52.94 47.06
+  3Allo (10mg/mL) + Finasteride (high)  45.00 55.00
+> 
+> 
+> # Full model
+> model_Sex <- glmer(
++   Sex ~ Group + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   family = binomial
++ )
+> 
+> # Null model
+> model_Sex_null <- glmer(
++   Sex ~ 1 + (1 | Dam_ID),
++   data = Fetal_Fetal_Cohort,
++   family = binomial
++ )
+> 
+> # Display model results
+> summary(model_Sex)
+Generalized linear mixed model fit by maximum likelihood (Laplace Approximation) ['glmerMod']
+ Family: binomial  ( logit )
+Formula: Sex ~ Group + (1 | Dam_ID)
+   Data: Fetal_Fetal_Cohort
+
+     AIC      BIC   logLik deviance df.resid 
+   129.2    139.2    -60.6    121.2       86 
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-1.3603 -0.9542  0.6564  0.7915  1.1581 
+
+Random effects:
+ Groups Name        Variance Std.Dev.
+ Dam_ID (Intercept) 0.2662   0.516   
+Number of obs: 90, groups:  Dam_ID, 32
+
+Fixed effects:
+                                          Estimate Std. Error z value Pr(>|z|)
+(Intercept)                                 0.6015     0.3912   1.538    0.124
+Group2Finasteride (high)                   -0.7065     0.5486  -1.288    0.198
+Group3Allo (10mg/mL) + Finasteride (high)  -0.4416     0.6495  -0.680    0.497
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F()
+Grp2Fn(hgh) -0.707       
+G3A(10/L+F( -0.616  0.432
+> 
+> # Assess overall effect of treatment group
+> anova(model_Sex_null, model_Sex, test = "Chisq")
+Data: Fetal_Fetal_Cohort
+Models:
+model_Sex_null: Sex ~ 1 + (1 | Dam_ID)
+model_Sex: Sex ~ Group + (1 | Dam_ID)
+               npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_Sex_null    2 126.90 131.90 -61.449   122.90                     
+model_Sex         4 129.24 139.24 -60.620   121.24 1.6595  2     0.4362
+> 
+> # Check for singular model fit
+> isSingular(model_Sex)
+[1] FALSE
