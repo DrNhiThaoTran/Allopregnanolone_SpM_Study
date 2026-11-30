@@ -1,0 +1,209 @@
+# Variables to test
+> 
+> variables <- c(
++   "DGA",
++   "Live_number",
++   "Stillborn_number",
++   "Total_number"
++ )
+> 
+> 
+> # Convert dependent variables to numeric
+> Maternal_Postnatal_Cohort[variables] <- lapply(Maternal_Postnatal_Cohort[variables], function(x) {
++   as.numeric(as.character(x))
++ })
+> 
+> # Convert independent variable to factor
+> Maternal_Postnatal_Cohort$Group <- as.factor(Maternal_Postnatal_Cohort$Group)
+> 
+> 
+> 
+> # Perform Shapiro-Wilk test for each variable within each group
+> normality_results <- Maternal_Postnatal_Cohort %>%
++   pivot_longer(
++     cols = all_of(variables),
++     names_to = "Variable",
++     values_to = "Value"
++   ) %>%
++   group_by(Variable, Group) %>%
++   summarise(
++     n = sum(!is.na(Value)),
++     W = shapiro.test(Value)$statistic,
++     p_value = shapiro.test(Value)$p.value,
++     .groups = "drop"
++   ) %>%
++   mutate(
++     Normality = ifelse(
++       p_value < 0.05,
++       "Significant departure from normality",
++       "No significant departure from normality"
++     )
++   )
+> 
+> # Display Shapiro Test results
+> print(normality_results, n = Inf)
+# A tibble: 12 × 6
+   Variable         Group                                    n     W     p_value Normality                           
+   <chr>            <fct>                                <int> <dbl>       <dbl> <chr>                               
+ 1 DGA              1Control                                11 0.828 0.0222      Significant departure from normality
+ 2 DGA              2Finasteride (high)                     19 0.896 0.0406      Significant departure from normality
+ 3 DGA              3Allo (10mg/mL) + Finasteride (high)     9 0.763 0.00767     Significant departure from normality
+ 4 Live_number      1Control                                11 0.899 0.181       No significant departure from norma…
+ 5 Live_number      2Finasteride (high)                     19 0.830 0.00327     Significant departure from normality
+ 6 Live_number      3Allo (10mg/mL) + Finasteride (high)     9 0.838 0.0548      No significant departure from norma…
+ 7 Stillborn_number 1Control                                11 0.486 0.00000102  Significant departure from normality
+ 8 Stillborn_number 2Finasteride (high)                     19 0.529 0.000000912 Significant departure from normality
+ 9 Stillborn_number 3Allo (10mg/mL) + Finasteride (high)     9 0.617 0.000153    Significant departure from normality
+10 Total_number     1Control                                11 0.822 0.0184      Significant departure from normality
+11 Total_number     2Finasteride (high)                     19 0.873 0.0162      Significant departure from normality
+12 Total_number     3Allo (10mg/mL) + Finasteride (high)     9 0.808 0.0254      Significant departure from normality
+> 
+> 
+> # Perform Levene's test for each variable
+> variance_results <- Maternal_Postnatal_Cohort %>%
++   pivot_longer(
++     cols = all_of(variables),
++     names_to = "Variable",
++     values_to = "Value"
++   ) %>%
++   group_by(Variable) %>%
++   group_modify(~ {
++     test <- car::leveneTest(
++       Value ~ Group,
++       data = .x,
++       center = median
++     )
++     
++     tibble(
++       F_statistic = test[1, "F value"],
++       df1 = test[1, "Df"],
++       df2 = test[2, "Df"],
++       p_value = test[1, "Pr(>F)"]
++     )
++   }) %>%
++   ungroup() %>%
++   mutate(
++     Homogeneity = ifelse(
++       p_value < 0.05,
++       "Unequal variances",
++       "No evidence of unequal variances"
++     )
++   )
+> 
+> # Display Levene_test results
+> print(variance_results, n = Inf)
+# A tibble: 4 × 6
+  Variable         F_statistic   df1   df2 p_value Homogeneity                     
+  <chr>                  <dbl> <int> <int>   <dbl> <chr>                           
+1 DGA                   1.13       2    36   0.335 No evidence of unequal variances
+2 Live_number           0.0440     2    36   0.957 No evidence of unequal variances
+3 Stillborn_number      0.239      2    36   0.789 No evidence of unequal variances
+4 Total_number          0.662      2    36   0.522 No evidence of unequal variances
+> 
+> 
+> 
+> # Kruskal-Wallis test_DGA
+> kw_DGA <- kruskal.test(
++   DGA ~ Group,
++   data = Maternal_Postnatal_Cohort
++ )
+> 
+> # Display results
+> print(kw_DGA)
+
+	Kruskal-Wallis rank sum test
+
+data:  DGA by Group
+Kruskal-Wallis chi-squared = 3.3624, df = 2, p-value = 0.1861
+
+> 
+> 
+> # Kruskal-Wallis test_Total
+> kw_Total <- kruskal.test(
++   Total_number ~ Group,
++   data = Maternal_Postnatal_Cohort
++ )
+> 
+> # Display results
+> print(kw_Total)
+
+	Kruskal-Wallis rank sum test
+
+data:  Total_number by Group
+Kruskal-Wallis chi-squared = 1.2592, df = 2, p-value = 0.5328
+
+> 
+> 
+> #Assess incidence of stillbirth
+> 
+> # Full binomial mixed-effects model
+> model_Stillborn <- glmer(
++   cbind(Stillborn_number, Live_number) ~ Group + (1 | Dam_ID),
++   data = Maternal_Postnatal_Cohort,
++   family = binomial(link = "logit")
++ )
+> 
+> # Display model results
+> summary(model_Stillborn)
+Generalized linear mixed model fit by maximum likelihood (Laplace Approximation) ['glmerMod']
+ Family: binomial  ( logit )
+Formula: cbind(Stillborn_number, Live_number) ~ Group + (1 | Dam_ID)
+   Data: Maternal_Postnatal_Cohort
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+     56.8      63.4     -24.4      48.8        35 
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-0.5601 -0.4905 -0.4131 -0.3069  2.1583 
+
+Random effects:
+ Groups Name        Variance Std.Dev.
+ Dam_ID (Intercept) 0.6309   0.7943  
+Number of obs: 39, groups:  Dam_ID, 39
+
+Fixed effects:
+                                          Estimate Std. Error z value Pr(>|z|)   
+(Intercept)                                -2.9460     0.9269  -3.178  0.00148 **
+Group2Finasteride (high)                    0.5840     0.9302   0.628  0.53014   
+Group3Allo (10mg/mL) + Finasteride (high)   0.5427     1.0434   0.520  0.60296   
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F()
+Grp2Fn(hgh) -0.662       
+G3A(10/L+F( -0.641  0.633
+> 
+> 
+> # Null model without treatment group
+> model_Stillborn_null <- glmer(
++   cbind(Stillborn_number, Live_number) ~ 1 + (1 | Dam_ID),
++   data = Maternal_Postnatal_Cohort,
++   family = binomial(link = "logit")
++ )
+> 
+> # Assess overall effect of treatment group
+> anova(
++   model_Stillborn_null,
++   model_Stillborn,
++   test = "Chisq"
++ )
+Data: Maternal_Postnatal_Cohort
+Models:
+model_Stillborn_null: cbind(Stillborn_number, Live_number) ~ 1 + (1 | Dam_ID)
+model_Stillborn: cbind(Stillborn_number, Live_number) ~ Group + (1 | Dam_ID)
+                     npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+model_Stillborn_null    2 53.215 56.542 -24.608    49.215                     
+model_Stillborn         4 56.781 63.435 -24.390    48.781 0.4339  2      0.805
+> 
+> # Check for singular model fits
+> isSingular(model_Stillborn)
+[1] FALSE
+> isSingular(model_Stillborn_null)
+[1] FALSE
+> 
+> # Examine random-effect variance
+> VarCorr(model_Stillborn)
+ Groups Name        Std.Dev.
+ Dam_ID (Intercept) 0.79426 
