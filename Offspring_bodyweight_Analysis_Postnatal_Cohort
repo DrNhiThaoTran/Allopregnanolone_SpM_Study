@@ -1,0 +1,401 @@
+# Analysis of all data
+> 
+> Offspring_Postnatal_Cohort_Body_Weight<-read.csv("C:/Users/nhith/OneDrive - Monash University/Project- Allopregnanolone in Pregnancy/Manuscript Draft/Data analysis/Offspring_Postnatal_Cohort_Body_weight.csv")
+> 
+> # Variables to test
+> 
+> variables <- c(
++   "Body_weight", 
++   "Day_numeric",
++   "Litter_Size")
+> 
+> # Convert Day to a categorical variable
+> Offspring_Postnatal_Cohort_Body_Weight$Day <- factor(
++   Offspring_Postnatal_Cohort_Body_Weight$Day,
++   levels = c(1, 3, 7, 14, 15)
++ )
+> 
+> 
+> # Convert dependent variables to numeric
+> Offspring_Postnatal_Cohort_Body_Weight[variables] <- lapply(Offspring_Postnatal_Cohort_Body_Weight[variables], function(x) {
++   as.numeric(as.character(x))
++ })
+> 
+> 
+> # Convert independent variable to factor
+> Offspring_Postnatal_Cohort_Body_Weight$Group <- as.factor(Offspring_Postnatal_Cohort_Body_Weight$Group)
+> Offspring_Postnatal_Cohort_Body_Weight$Dam_ID <- as.factor(Offspring_Postnatal_Cohort_Body_Weight$Dam_ID)
+> Offspring_Postnatal_Cohort_Body_Weight$Sex <- as.factor(Offspring_Postnatal_Cohort_Body_Weight$Sex)
+> 
+> # Mean +/- SD
+> Body_weight_summary <- Offspring_Postnatal_Cohort_Body_Weight %>%
++   group_by(Group, Day) %>%
++   summarise(
++     n = sum(!is.na(Body_weight)),
++     Number_of_dams = n_distinct(Dam_ID),
++     Mean_Body_weight = mean(Body_weight, na.rm = TRUE),
++     SD_Body_weight = sd(Body_weight, na.rm = TRUE),
++     SEM_Body_weight = SD_Body_weight / sqrt(n),
++     Mean_SD = paste0(
++       round(Mean_Body_weight, 2),
++       " ± ",
++       round(SD_Body_weight, 2)
++     ),
++     .groups = "drop"
++   )
+> 
+> print(Body_weight_summary, n = Inf)
+# A tibble: 15 × 8
+   Group                                Day       n Number_of_dams Mean_Body_weight SD_Body_weight SEM_Body_weight Mean_SD     
+   <fct>                                <fct> <int>          <int>            <dbl>          <dbl>           <dbl> <chr>       
+ 1 1Control                             1         9              4             6.15          0.412          0.137  6.15 ± 0.41 
+ 2 1Control                             3        30             11             6.31          0.940          0.172  6.31 ± 0.94 
+ 3 1Control                             7        30             11             8.91          1.54           0.281  8.91 ± 1.54 
+ 4 1Control                             14       30             11            13.0           1.98           0.362  13.04 ± 1.98
+ 5 1Control                             15       30             11            13.5           2.08           0.381  13.55 ± 2.08
+ 6 2Finasteride (high)                  1        12              4             5.08          0.509          0.147  5.08 ± 0.51 
+ 7 2Finasteride (high)                  3        31             12             6.78          1.30           0.234  6.78 ± 1.3  
+ 8 2Finasteride (high)                  7        31             12             9.31          1.66           0.298  9.31 ± 1.66 
+ 9 2Finasteride (high)                  14       29             11            13.2           2.45           0.455  13.2 ± 2.45 
+10 2Finasteride (high)                  15       31             12            14.0           2.57           0.462  14 ± 2.57   
+11 3Allo (10mg/mL) + Finasteride (high) 1        26              9             5.66          0.425          0.0834 5.66 ± 0.43 
+12 3Allo (10mg/mL) + Finasteride (high) 3        26              9             6.38          0.775          0.152  6.38 ± 0.78 
+13 3Allo (10mg/mL) + Finasteride (high) 7        26              9             8.97          1.09           0.214  8.97 ± 1.09 
+14 3Allo (10mg/mL) + Finasteride (high) 14       26              9            13.2           1.37           0.268  13.18 ± 1.37
+15 3Allo (10mg/mL) + Finasteride (high) 15       26              9            13.9           1.45           0.283  13.89 ± 1.45
+> 
+> 
+> # Fit linear mixed-effects repeated-measures model
+> 
+> model_Body_weight <- lmer(
++   Body_weight ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_Body_Weight,
++   REML = TRUE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Display model results
+> summary(model_Body_weight)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Body_weight ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) +      (1 | Dam_ID:Offspring_ID)
+   Data: Offspring_Postnatal_Cohort_Body_Weight
+
+REML criterion at convergence: 969.1
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.96914 -0.62322 -0.06066  0.62477  3.04623 
+
+Random effects:
+ Groups              Name        Variance Std.Dev.
+ Dam_ID:Offspring_ID (Intercept) 0.0000   0.0000  
+ Dam_ID              (Intercept) 1.6060   1.2673  
+ Residual                        0.5048   0.7105  
+Number of obs: 393, groups:  Dam_ID:Offspring_ID, 87; Dam_ID, 32
+
+Fixed effects:
+                                                 Estimate Std. Error        df t value Pr(>|t|)    
+(Intercept)                                       8.67097    0.98399  31.36186   8.812 5.42e-10 ***
+Group2Finasteride (high)                          1.77832    0.62890  51.13541   2.828 0.006678 ** 
+Group3Allo (10mg/mL) + Finasteride (high)         1.15252    0.64656  40.88102   1.783 0.082089 .  
+Day3                                              1.64666    0.28715 350.00232   5.734 2.12e-08 ***
+Day7                                              4.24766    0.28715 350.00232  14.792  < 2e-16 ***
+Day14                                             8.38199    0.28715 350.00232  29.190  < 2e-16 ***
+Day15                                             8.88833    0.28715 350.00232  30.954  < 2e-16 ***
+Litter_Size                                      -1.27694    0.29963  27.76182  -4.262 0.000211 ***
+SexMale                                           0.40131    0.09039 356.93125   4.440 1.20e-05 ***
+Group2Finasteride (high):Day3                    -1.25651    0.38373 349.43282  -3.274 0.001165 ** 
+Group3Allo (10mg/mL) + Finasteride (high):Day3   -0.92935    0.34827 349.25172  -2.669 0.007974 ** 
+Group2Finasteride (high):Day7                    -1.33525    0.38373 349.43282  -3.480 0.000566 ***
+Group3Allo (10mg/mL) + Finasteride (high):Day7   -0.93304    0.34827 349.25172  -2.679 0.007731 ** 
+Group2Finasteride (high):Day14                   -1.42604    0.38470 349.44639  -3.707 0.000244 ***
+Group3Allo (10mg/mL) + Finasteride (high):Day14  -0.85969    0.34827 349.25172  -2.468 0.014048 *  
+Group2Finasteride (high):Day15                   -1.28043    0.38373 349.43282  -3.337 0.000939 ***
+Group3Allo (10mg/mL) + Finasteride (high):Day15  -0.65294    0.34827 349.25172  -1.875 0.061650 .  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation matrix not shown by default, as p = 17 > 12.
+Use print(x, correlation=TRUE)  or
+    vcov(x)        if you need it
+optimizer (nloptwrap) convergence code: 0 (OK)
+boundary (singular) fit: see help('isSingular')
+
+> 
+> # Assess significance of all fixed effects
+> anova_Body_weight <- anova(
++   model_Body_weight,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Body_weight)
+Type II Analysis of Variance Table with Satterthwaite's method
+            Sum Sq Mean Sq NumDF  DenDF   F value    Pr(>F)    
+Group          0.5    0.27     2  27.58    0.5364 0.5908522    
+Day         4069.9 1017.48     4 348.01 2015.4225 < 2.2e-16 ***
+Litter_Size    9.2    9.17     1  27.76   18.1629 0.0002105 ***
+Sex           10.0    9.95     1 356.93   19.7127 1.202e-05 ***
+Group:Day      8.5    1.06     8 348.12    2.1027 0.0349269 *  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Body_weight)
+                                    (Intercept)                        Group2Finasteride (high)       Group3Allo (10mg/mL) + Finasteride (high) 
+                                      8.6709681                                       1.7783190                                       1.1525250 
+                                           Day3                                            Day7                                           Day14 
+                                      1.6466597                                       4.2476597                                       8.3819930 
+                                          Day15                                     Litter_Size                                         SexMale 
+                                      8.8883263                                      -1.2769432                                       0.4013059 
+                  Group2Finasteride (high):Day3  Group3Allo (10mg/mL) + Finasteride (high):Day3                   Group2Finasteride (high):Day7 
+                                     -1.2565081                                      -0.9293520                                      -1.3352501 
+ Group3Allo (10mg/mL) + Finasteride (high):Day7                  Group2Finasteride (high):Day14 Group3Allo (10mg/mL) + Finasteride (high):Day14 
+                                     -0.9330443                                      -1.4260380                                      -0.8596853 
+                 Group2Finasteride (high):Day15 Group3Allo (10mg/mL) + Finasteride (high):Day15 
+                                     -1.2804329                                      -0.6529417 
+> 
+> # Coefficient estimates and significance
+> summary(model_Body_weight)$coefficients
+                                                  Estimate Std. Error        df   t value      Pr(>|t|)
+(Intercept)                                      8.6709681 0.98398690  31.36186  8.812077  5.421834e-10
+Group2Finasteride (high)                         1.7783190 0.62889568  51.13541  2.827685  6.677848e-03
+Group3Allo (10mg/mL) + Finasteride (high)        1.1525250 0.64656414  40.88102  1.782538  8.208918e-02
+Day3                                             1.6466597 0.28715033 350.00232  5.734486  2.115654e-08
+Day7                                             4.2476597 0.28715033 350.00232 14.792460  8.448221e-39
+Day14                                            8.3819930 0.28715033 350.00232 29.190261  8.465798e-96
+Day15                                            8.8883263 0.28715033 350.00232 30.953565 3.125064e-102
+Litter_Size                                     -1.2769432 0.29962560  27.76182 -4.261796  2.105129e-04
+SexMale                                          0.4013059 0.09038626 356.93125  4.439900  1.201516e-05
+Group2Finasteride (high):Day3                   -1.2565081 0.38373379 349.43282 -3.274427  1.164648e-03
+Group3Allo (10mg/mL) + Finasteride (high):Day3  -0.9293520 0.34826690 349.25172 -2.668505  7.974336e-03
+Group2Finasteride (high):Day7                   -1.3352501 0.38373379 349.43282 -3.479626  5.656407e-04
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -0.9330443 0.34826690 349.25172 -2.679107  7.731192e-03
+Group2Finasteride (high):Day14                  -1.4260380 0.38470184 349.44639 -3.706865  2.439162e-04
+Group3Allo (10mg/mL) + Finasteride (high):Day14 -0.8596853 0.34826690 349.25172 -2.468467  1.404757e-02
+Group2Finasteride (high):Day15                  -1.2804329 0.38373379 349.43282 -3.336774  9.387048e-04
+Group3Allo (10mg/mL) + Finasteride (high):Day15 -0.6529417 0.34826690 349.25172 -1.874831  6.165028e-02
+> 
+> # 95% confidence intervals
+> confint(
++   model_Body_weight,
++   parm = "beta_",
++   method = "Wald"
++ )
+                                                     2.5 %      97.5 %
+(Intercept)                                      6.7423892 10.59954696
+Group2Finasteride (high)                         0.5457062  3.01093192
+Group3Allo (10mg/mL) + Finasteride (high)       -0.1147174  2.41976740
+Day3                                             1.0838554  2.20946397
+Day7                                             3.6848554  4.81046397
+Day14                                            7.8191887  8.94479730
+Day15                                            8.3255220  9.45113064
+Litter_Size                                     -1.8641986 -0.68968785
+SexMale                                          0.2241521  0.57845972
+Group2Finasteride (high):Day3                   -2.0086125 -0.50440371
+Group3Allo (10mg/mL) + Finasteride (high):Day3  -1.6119426 -0.24676139
+Group2Finasteride (high):Day7                   -2.0873545 -0.58314565
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -1.6156349 -0.25045370
+Group2Finasteride (high):Day14                  -2.1800397 -0.67203621
+Group3Allo (10mg/mL) + Finasteride (high):Day14 -1.5422759 -0.17709473
+Group2Finasteride (high):Day15                  -2.0325373 -0.52832845
+Group3Allo (10mg/mL) + Finasteride (high):Day15 -1.3355323  0.02964886
+> 
+> # Additive model using maximum likelihood
+> model_additive_Body_weight <- lmer(
++   Body_weight ~ Group + Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_Body_Weight,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Group × Day interaction
+> model_day_interaction_Body_weight <- lmer(
++   Body_weight ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_Body_Weight,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Day interaction
+> anova(
++   model_additive_Body_weight,
++   model_day_interaction_Body_weight
++ )
+Data: Offspring_Postnatal_Cohort_Body_Weight
+Models:
+model_additive_Body_weight: Body_weight ~ Group + Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_interaction_Body_weight: Body_weight ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                  npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)  
+model_additive_Body_weight          12 986.42 1034.1 -481.21   962.42                       
+model_day_interaction_Body_weight   20 985.48 1065.0 -472.74   945.48 16.943  8    0.03071 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Body_weight <- lmer(
++   Body_weight ~ Group * Day + Group * Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_Body_Weight,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Litter_Size interaction
+> anova(
++   model_day_interaction_Body_weight,
++   model_litter_interaction_Body_weight
++ )
+Data: Offspring_Postnatal_Cohort_Body_Weight
+Models:
+model_day_interaction_Body_weight: Body_weight ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_litter_interaction_Body_weight: Body_weight ~ Group * Day + Group * Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                     npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Body_weight      20 985.48 1065.0 -472.74   945.48                     
+model_litter_interaction_Body_weight   22 986.95 1074.4 -471.48   942.95 2.5287  2     0.2824
+> 
+> # Group × sex interaction
+> model_sex_interaction_Body_weight <- lmer(
++   Body_weight ~ Group * Day + Group * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_Body_Weight,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Sex interaction
+> anova(
++   model_day_interaction_Body_weight,
++   model_sex_interaction_Body_weight
++ )
+Data: Offspring_Postnatal_Cohort_Body_Weight
+Models:
+model_day_interaction_Body_weight: Body_weight ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_sex_interaction_Body_weight: Body_weight ~ Group * Day + Group * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                  npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Body_weight   20 985.48 1065.0 -472.74   945.48                     
+model_sex_interaction_Body_weight   22 988.12 1075.5 -472.06   944.12 1.3547  2      0.508
+> 
+> # Day × Sex interaction
+> model_day_sex_interaction_Body_weight <- lmer(
++   Body_weight ~ Group * Day + Day * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_Body_Weight,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Day × Sex interaction
+> anova(
++   model_day_interaction_Body_weight,
++   model_day_sex_interaction_Body_weight
++ )
+Data: Offspring_Postnatal_Cohort_Body_Weight
+Models:
+model_day_interaction_Body_weight: Body_weight ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_sex_interaction_Body_weight: Body_weight ~ Group * Day + Day * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                      npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Body_weight       20 985.48 1065.0 -472.74   945.48                     
+model_day_sex_interaction_Body_weight   24 989.15 1084.5 -470.58   941.15 4.3284  4     0.3634
+> # Tukeys post-hoc between groups at each age. Estimated marginal means for each group at each postnatal age
+> emm_Body_weight_Day <- emmeans(
++   model_Body_weight,
++   ~ Group | Day,
++   weights = "equal",
++   lmer.df = "satterthwaite"
++ )
+> 
+> # Display adjusted mean body weights
+> summary(
++   emm_Body_weight_Day,
++   infer = c(TRUE, FALSE)
++ )
+Day = 1:
+ Group                                emmean    SE   df lower.CL upper.CL
+ 1Control                               4.76 0.468 52.0     3.82     5.70
+ 2Finasteride (high)                    6.54 0.433 47.5     5.67     7.41
+ 3Allo (10mg/mL) + Finasteride (high)   5.91 0.445 32.1     5.01     6.82
+
+Day = 3:
+ Group                                emmean    SE   df lower.CL upper.CL
+ 1Control                               6.41 0.414 32.2     5.56     7.25
+ 2Finasteride (high)                    6.93 0.393 32.7     6.13     7.73
+ 3Allo (10mg/mL) + Finasteride (high)   6.63 0.445 32.1     5.72     7.54
+
+Day = 7:
+ Group                                emmean    SE   df lower.CL upper.CL
+ 1Control                               9.01 0.414 32.2     8.17     9.85
+ 2Finasteride (high)                    9.45 0.393 32.7     8.65    10.25
+ 3Allo (10mg/mL) + Finasteride (high)   9.23 0.445 32.1     8.32    10.14
+
+Day = 14:
+ Group                                emmean    SE   df lower.CL upper.CL
+ 1Control                              13.14 0.414 32.2    12.30    13.99
+ 2Finasteride (high)                   13.50 0.395 33.3    12.69    14.30
+ 3Allo (10mg/mL) + Finasteride (high)  13.44 0.445 32.1    12.53    14.34
+
+Day = 15:
+ Group                                emmean    SE   df lower.CL upper.CL
+ 1Control                              13.65 0.414 32.2    12.81    14.49
+ 2Finasteride (high)                   14.15 0.393 32.7    13.35    14.95
+ 3Allo (10mg/mL) + Finasteride (high)  14.15 0.445 32.1    13.24    15.06
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+> 
+> # Tukey's multiple comparisons at each postnatal age
+> tukey_Body_weight_Day <- pairs(
++   emm_Body_weight_Day,
++   adjust = "tukey"
++ )
+> 
+> # Display post-hoc results
+> summary(
++   tukey_Body_weight_Day,
++   infer = c(TRUE, TRUE)
++ )
+Day = 1:
+ contrast                                                     estimate    SE   df lower.CL upper.CL t.ratio p.value
+ 1Control - 2Finasteride (high)                                -1.7783 0.629 51.1   -3.296   -0.260  -2.828  0.0180
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             -1.1525 0.647 40.9   -2.725    0.420  -1.783  0.1881
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))   0.6258 0.621 38.5   -0.888    2.139   1.008  0.5765
+
+Day = 3:
+ contrast                                                     estimate    SE   df lower.CL upper.CL t.ratio p.value
+ 1Control - 2Finasteride (high)                                -0.5218 0.561 32.7   -1.899    0.855  -0.930  0.6253
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             -0.2232 0.608 32.2   -1.718    1.272  -0.367  0.9287
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))   0.2986 0.594 32.4   -1.161    1.758   0.503  0.8706
+
+Day = 7:
+ contrast                                                     estimate    SE   df lower.CL upper.CL t.ratio p.value
+ 1Control - 2Finasteride (high)                                -0.4431 0.561 32.7   -1.820    0.934  -0.790  0.7117
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             -0.2195 0.608 32.2   -1.714    1.275  -0.361  0.9309
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))   0.2236 0.594 32.4   -1.236    1.683   0.376  0.9251
+
+Day = 14:
+ contrast                                                     estimate    SE   df lower.CL upper.CL t.ratio p.value
+ 1Control - 2Finasteride (high)                                -0.3523 0.562 33.1   -1.732    1.028  -0.626  0.8068
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             -0.2928 0.608 32.2   -1.788    1.202  -0.481  0.8806
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))   0.0594 0.596 32.7   -1.403    1.521   0.100  0.9945
+
+Day = 15:
+ contrast                                                     estimate    SE   df lower.CL upper.CL t.ratio p.value
+ 1Control - 2Finasteride (high)                                -0.4979 0.561 32.7   -1.875    0.879  -0.888  0.6517
+ 1Control - (3Allo (10mg/mL) + Finasteride (high))             -0.4996 0.608 32.2   -1.994    0.995  -0.821  0.6929
+ 2Finasteride (high) - (3Allo (10mg/mL) + Finasteride (high))  -0.0017 0.594 32.4   -1.461    1.458  -0.003  1.0000
+
+Results are averaged over the levels of: Sex 
+Degrees-of-freedom method: satterthwaite 
+Confidence level used: 0.95 
+Conf-level adjustment: tukey method for comparing a family of 3 estimates 
+P value adjustment: tukey method for comparing a family of 3 estimates 
