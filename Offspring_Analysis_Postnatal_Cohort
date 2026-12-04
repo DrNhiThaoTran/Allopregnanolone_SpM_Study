@@ -643,7 +643,158 @@ model_sex_interaction_ABD_length: ABD ~ Group * Sex + Litter_Size + (1 | Dam_ID)
 model_additive_ABD_length           7 386.96 404.23 -186.48   372.96                     
 model_sex_interaction_ABD_length    9 390.79 412.99 -186.40   372.79 0.1714  2     0.9179
 > 
+> > # OFFSPRING_Body_weight_D1 ANALYSIS
 > 
+> # Mean +/- SD
+> Body_weight_D1_summary <- Offspring_Postnatal_Cohort %>%
++   group_by(Group) %>%
++   summarise(
++     n = sum(!is.na(Body_weight_D15)),
++     Mean_Body_weight_D1 = mean(Body_weight_D15, na.rm = TRUE),
++     SD_Body_weight_D1 = sd(Body_weight_D15, na.rm = TRUE),
++     Mean_SD = paste0(
++       round(Mean_Body_weight_D1, 2),
++       " ± ",
++       round(SD_Body_weight_D1, 2)
++     )
++   )
+> 
+> print(Body_weight_D1_summary)
+# A tibble: 3 × 5
+  Group                                    n Mean_Body_weight_D1 SD_Body_weight_D1 Mean_SD     
+  <fct>                                <int>               <dbl>             <dbl> <chr>       
+1 1Control                                30                13.5              2.08 13.55 ± 2.08
+2 2Finasteride (high)                     31                14.0              2.57 14 ± 2.57   
+3 3Allo (10mg/mL) + Finasteride (high)    26                13.9              1.45 13.89 ± 1.45
+> 
+> 
+> # Fit linear mixed-effects model
+> 
+> model_Body_weight_D1 <- lmer(
++   Body_weight_D1 ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Offspring_Postnatal_Cohort,
++   REML = TRUE
++ )
+> 
+> # Display model results
+> summary(model_Body_weight_D1)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Body_weight_D1 ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+   Data: Offspring_Postnatal_Cohort
+
+REML criterion at convergence: 37.9
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-1.6553 -0.4893  0.1520  0.5835  1.6802 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ Dam_ID   (Intercept) 0.09388  0.3064  
+ Residual             0.06497  0.2549  
+Number of obs: 47, groups:  Dam_ID, 17
+
+Fixed effects:
+                                          Estimate Std. Error       df t value Pr(>|t|)    
+(Intercept)                                7.03164    0.36894 13.59699  19.059 3.36e-11 ***
+Group2Finasteride (high)                  -0.52177    0.29395 13.11518  -1.775  0.09908 .  
+Group3Allo (10mg/mL) + Finasteride (high) -0.17403    0.23056 13.55000  -0.755  0.46327    
+Litter_Size                               -0.38948    0.12869 13.12607  -3.027  0.00964 ** 
+SexMale                                    0.30505    0.08911 34.36629   3.423  0.00162 ** 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) Gr2F() G3(+F( Lttr_S
+Grp2Fn(hgh)  0.198                     
+G3A(10/L+F( -0.001  0.684              
+Litter_Size -0.873 -0.549 -0.416       
+SexMale     -0.080 -0.015  0.024 -0.025
+> 
+> # Assess significance of all fixed effects
+> anova_Body_weight_D1 <- anova(
++   model_Body_weight_D1,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Body_weight_D1)
+Type II Analysis of Variance Table with Satterthwaite's method
+             Sum Sq Mean Sq NumDF  DenDF F value   Pr(>F)   
+Group       0.23039 0.11519     2 12.936  1.7729 0.208703   
+Litter_Size 0.59514 0.59514     1 13.126  9.1597 0.009639 **
+Sex         0.76136 0.76136     1 34.366 11.7180 0.001616 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Body_weight_D1)
+                              (Intercept)                  Group2Finasteride (high) Group3Allo (10mg/mL) + Finasteride (high) 
+                                7.0316426                                -0.5217727                                -0.1740333 
+                              Litter_Size                                   SexMale 
+                               -0.3894769                                 0.3050514 
+> 
+> # Coefficient estimates and significance
+> summary(model_Body_weight_D1)$coefficients
+                                            Estimate Std. Error       df    t value     Pr(>|t|)
+(Intercept)                                7.0316426 0.36894286 13.59699 19.0588935 3.356704e-11
+Group2Finasteride (high)                  -0.5217727 0.29394523 13.11518 -1.7750679 9.908447e-02
+Group3Allo (10mg/mL) + Finasteride (high) -0.1740333 0.23056136 13.55000 -0.7548243 4.632728e-01
+Litter_Size                               -0.3894769 0.12868858 13.12607 -3.0265072 9.639003e-03
+SexMale                                    0.3050514 0.08911421 34.36629  3.4231505 1.616494e-03
+> 
+> # 95% confidence intervals
+> confint(model_Body_weight_D1, parm = "beta_", method = "Wald")
+                                               2.5 %      97.5 %
+(Intercept)                                6.3085279  7.75475735
+Group2Finasteride (high)                  -1.0978948  0.05434932
+Group3Allo (10mg/mL) + Finasteride (high) -0.6259253  0.27785864
+Litter_Size                               -0.6417019 -0.13725192
+SexMale                                    0.1303907  0.47971199
+> 
+> # Additive model using maximum likelihood
+> model_additive_Body_weight_D1 <- lmer(
++   Body_weight_D1 ~ Group + Litter_Size + Sex + (1 | Dam_ID),
++   data = Offspring_Postnatal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Body_weight_D1 <- lmer(
++   Body_weight_D1 ~ Group * Litter_Size + Sex + (1 | Dam_ID),
++   data = Offspring_Postnatal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Group × sex interaction
+> model_sex_interaction_Body_weight_D1 <- lmer(
++   Body_weight_D1 ~ Group * Sex + Litter_Size + (1 | Dam_ID),
++   data = Offspring_Postnatal_Cohort,
++   REML = FALSE
++ )
+> 
+> # Test Group × Litter_Size interaction (If Treatment effects depend on litter size)
+> anova(model_additive_Body_weight_D1, model_litter_interaction_Body_weight_D1)
+Data: Offspring_Postnatal_Cohort
+Models:
+model_additive_Body_weight_D1: Body_weight_D1 ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_litter_interaction_Body_weight_D1: Body_weight_D1 ~ Group * Litter_Size + Sex + (1 | Dam_ID)
+                                        npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_Body_weight_D1              7 40.178 53.129 -13.089   26.178                     
+model_litter_interaction_Body_weight_D1    9 39.888 56.539 -10.944   21.887 4.2906  2      0.117
+> 
+> # Test Group × Sex interaction (If Treatment effects differ between male and female fetuses)
+> anova(model_additive_Body_weight_D1, model_sex_interaction_Body_weight_D1)
+Data: Offspring_Postnatal_Cohort
+Models:
+model_additive_Body_weight_D1: Body_weight_D1 ~ Group + Litter_Size + Sex + (1 | Dam_ID)
+model_sex_interaction_Body_weight_D1: Body_weight_D1 ~ Group * Sex + Litter_Size + (1 | Dam_ID)
+                                     npar    AIC    BIC   logLik deviance  Chisq Df Pr(>Chisq)  
+model_additive_Body_weight_D1           7 40.178 53.129 -13.0891   26.178                       
+model_sex_interaction_Body_weight_D1    9 35.918 52.570  -8.9592   17.918 8.2598  2    0.01608 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
 > 
 > # OFFSPRING_Brain_weight ANALYSIS
 > 
