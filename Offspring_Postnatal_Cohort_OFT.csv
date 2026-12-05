@@ -1,0 +1,222 @@
+Dam_ID,Offspring_ID,Group,Cohort,Pup_number,Sex,Litter_Size,Day,Duration_IZ,Total_distance,Total_velocity,Day_numeric
+BC397,5967 P1,1Control,3,1,Male,3,3,12.64,3843.2,14.8,3
+BC397,5967 P1,1Control,3,1,Male,3,7,1.33,14534.8,67.6,7
+BC397,5967 P2,1Control,3,2,Female,3,3,9.213333333,7788.7,37.1,3
+BC397,5967 P2,1Control,3,2,Female,3,7,1.52,3371.5,27.85,7
+BC397,5967 P3,1Control,3,3,Male,3,3,22.08,6147.7,23.2,3
+BC397,5967 P3,1Control,3,3,Male,3,7,5.15,17307.4,81.25,7
+BC400,5966 P1,1Control,3,1,Male,3,3,0,0,0,3
+BC400,5966 P1,1Control,3,1,Male,3,7,0.32,8378.2,83.45,7
+BC400,5966 P2,1Control,3,2,Male,3,3,3.16,3583.7,26.4,3
+BC400,5966 P2,1Control,3,2,Male,3,7,2.8,14201.7,87.15,7
+BC400,5966 P3,1Control,3,3,Female,3,3,97.02666667,736.7,3.5,3
+BC400,5966 P3,1Control,3,3,Female,3,7,2.61,14201.7,87.15,7
+BC404,5969 P1,1Control,3,1,Female,2,3,0,785.9,2.6,3
+BC404,5969 P1,1Control,3,1,Female,2,7,3.28,15985.5,81.4,7
+BC406,5974 P1,1Control,3,1,Female,3,3,0,6525.9,21.8,3
+BC406,5974 P1,1Control,3,1,Female,3,7,1.44,14339.2,62.55,7
+BC406,5974 P2,1Control,3,2,Male,3,3,8.706666667,9729.5,27.65,3
+BC406,5974 P2,1Control,3,2,Male,3,7,11.01,15520,63.05,7
+BC406,5974 P3,1Control,3,3,Male,3,3,7.933333333,10396.9,50.15,3
+BC406,5974 P3,1Control,3,3,Male,3,7,3.08,16939.3,89.25,7
+BC409,5981 P1,1Control,3,1,Male,3,3,0,6301.6,21.1,3
+BC409,5981 P1,1Control,3,1,Male,3,7,1.92,12866.5,67.7,7
+BC409,5981 P2,1Control,3,2,Male,3,3,5.493333333,13694.6,70.2,3
+BC409,5981 P2,1Control,3,2,Male,3,7,0.57,6998.7,50.8,7
+BC409,5981 P3,1Control,3,3,Female,3,3,1.106666667,11730.6,77.45,3
+BC409,5981 P3,1Control,3,3,Female,3,7,5.43,14963,71.4,7
+BC414,5977 P1,1Control,3,1,Male,4,3,0,654,2.2,3
+BC414,5977 P1,1Control,3,1,Male,4,7,3.79,12925.9,76.5,7
+BC414,5977 P2,1Control,3,2,Male,4,3,0,5644,18.9,3
+BC414,5977 P2,1Control,3,2,Male,4,7,3.73,17112.1,86.95,7
+BC414,5977 P3,1Control,3,3,Male,4,3,4.986666667,6891.8,25.6,3
+BC414,5977 P3,1Control,3,3,Male,4,7,3.36,15991.9,91.55,7
+BC414,5977 P4,1Control,3,4,Female,4,3,0,6539.4,21.9,3
+BC414,5977 P4,1Control,3,4,Female,4,7,6.23,21770.3,93.9,7
+BC417,5980 P1,1Control,3,1,Female,4,3,1.48,2499.5,12.85,3
+BC417,5980 P1,1Control,3,1,Female,4,7,1.76,8896.3,40.7,7
+BC417,5980 P2,1Control,3,2,Female,4,3,0,3201.7,10.7,3
+BC417,5980 P2,1Control,3,2,Female,4,7,2.99,13521.7,73.9,7
+BC417,5980 P3,1Control,3,3,Female,4,3,14.77333333,3524.1,13.2,3
+BC417,5980 P3,1Control,3,3,Female,4,7,1.36,10525.1,84.9,7
+BC417,5980 P4,1Control,3,4,Female,4,3,7.173333333,4557.7,15.6,3
+BC417,5980 P4,1Control,3,4,Female,4,7,0,4664,15.6,7
+BC420,6023P1,1Control,4,1,Male,3,3,0.4933,9740.6,85.8,3
+BC420,6023P1,1Control,4,1,Male,3,7,2.1,19822.1,85.7,7
+BC420,6023P1,1Control,4,1,Male,3,15,6.2,25294.1,93.9,15
+BC420,6023P2,1Control,4,2,Female,3,3,1.2133,9597.4,67.85,3
+BC420,6023P2,1Control,4,2,Female,3,7,2.5,20441.4,105.95,7
+BC420,6023P2,1Control,4,2,Female,3,15,5.3,36715.1,143.15,15
+BC420,6023P3,1Control,4,3,Male,3,3,1.5733,12609.2,52.1,3
+BC420,6023P3,1Control,4,3,Male,3,7,1.8,21358.2,105.8,7
+BC420,6023P3,1Control,4,3,Male,3,15,6.2,34018.9,123.55,15
+BC440,6029P1,1Control,4,1,Female,2,3,0.213333333,2310.5,29.15,3
+BC440,6029P1,1Control,4,1,Female,2,7,3.3,16534.5,89.8,7
+BC440,6029P1,1Control,4,1,Female,2,15,12,24835,97.1,15
+BC440,6029P2,1Control,4,2,Female,2,3,9.68,12994.9,47.65,3
+BC440,6029P2,1Control,4,2,Female,2,7,2.7,11000.3,56.95,7
+BC440,6029P2,1Control,4,2,Female,2,15,7.3,30052.6,120.75,15
+BC451,6027P1,1Control,4,1,Male,3,3,0,2463.7,8.2,3
+BC451,6027P1,1Control,4,1,Male,3,7,0.7,18201,100.85,7
+BC451,6027P1,1Control,4,1,Male,3,15,14.6,29309,101.7,15
+BC451,6027P2,1Control,4,2,Female,3,3,0,1918.6,6.4,3
+BC451,6027P2,1Control,4,2,Female,3,7,1.9,19898.2,106.7,7
+BC451,6027P2,1Control,4,2,Female,3,15,4.9,33137.7,127.55,15
+BC457,6037P1,1Control,4,1,Male,2,3,0,5975.5,20,3
+BC457,6037P1,1Control,4,1,Male,2,7,5.9,14296.8,72.7,7
+BC457,6037P1,1Control,4,1,Male,2,15,8.1,25359.2,102.9,15
+BC457,6037P2,1Control,4,2,Female,2,3,0.106666667,2981.5,41.55,3
+BC457,6037P2,1Control,4,2,Female,2,7,3.7,12655.6,70.55,7
+BC457,6037P2,1Control,4,2,Female,2,15,10.9,22471.7,87.4,15
+BC392,5964 P1,2Finasteride (high),3,1,Male,2,3,71.56,5880.9,22.55,3
+BC392,5964 P1,2Finasteride (high),3,1,Male,2,7,6.08,25742.9,79.75,7
+BC392,5964 P2,2Finasteride (high),3,2,Male,2,3,13.81333333,7789.3,26.45,3
+BC392,5964 P2,2Finasteride (high),3,2,Male,2,7,6.69,21283.8,93.65,7
+BC393,5965 P1,2Finasteride (high),3,1,Male,3,3,18.98666667,12690,40.3,3
+BC393,5965 P1,2Finasteride (high),3,1,Male,3,7,0.71,13708,78.1,7
+BC393,5965 P2,2Finasteride (high),3,2,Female,3,3,39.02666667,19269.1,62.4,3
+BC393,5965 P2,2Finasteride (high),3,2,Female,3,7,11.16,18939.7,72.45,7
+BC393,5965 P3,2Finasteride (high),3,3,Female,3,3,21.42666667,20732.2,60.05,3
+BC393,5965 P3,2Finasteride (high),3,3,Female,3,7,4.96,16979.1,84,7
+BC399,5963 P1,2Finasteride (high),3,1,Female,4,3,0.12,242.45,0.405,3
+BC399,5963 P1,2Finasteride (high),3,1,Female,4,7,17.93,28062.5,77.65,7
+BC399,5963 P2,2Finasteride (high),3,2,Male,4,3,0,289.43,0.485,3
+BC399,5963 P2,2Finasteride (high),3,2,Male,4,7,39.83,25742.9,79.75,7
+BC403,5973 P1,2Finasteride (high),3,1,Female,3,3,2.773333333,12175.1,73.2,3
+BC403,5973 P1,2Finasteride (high),3,1,Female,3,7,3.88,13819.2,74.5,7
+BC403,5973 P2,2Finasteride (high),3,2,Female,3,3,2.373333333,9295.3,52.25,3
+BC403,5973 P2,2Finasteride (high),3,2,Female,3,7,5.08,16163.9,78.4,7
+BC403,5973 P3,2Finasteride (high),3,3,Female,3,3,1.2,10369.9,60.35,3
+BC403,5973 P3,2Finasteride (high),3,3,Female,3,7,3.89,20789.3,101.85,7
+BC408,5972 P1,2Finasteride (high),3,1,Female,2,3,3.72,16833.7,72.2,3
+BC408,5972 P1,2Finasteride (high),3,1,Female,2,7,12.37,19647.1,72.7,7
+BC408,5972 P2,2Finasteride (high),3,2,Male,2,3,2.946666667,9805.5,59.9,3
+BC408,5972 P2,2Finasteride (high),3,2,Male,2,7,4.92,18650.7,86.3,7
+BC411,5983 P1,2Finasteride (high),3,1,Male,3,3,2.013333333,7908.4,23.1,3
+BC411,5983 P1,2Finasteride (high),3,1,Male,3,7,2.1,13184.8,81.7,7
+BC411,5983 P2,2Finasteride (high),3,2,Male,3,3,0,3794,12.7,3
+BC411,5983 P2,2Finasteride (high),3,2,Male,3,7,0.5,10775.2,59.45,7
+BC411,5983 P3,2Finasteride (high),3,3,Male,3,3,1.24,12748.3,68.7,3
+BC411,5983 P3,2Finasteride (high),3,3,Male,3,7,5.8,24163.8,100.9,7
+BC413,5984 P1,2Finasteride (high),3,1,Male,2,3,6.2,3444,20.1,3
+BC413,5984 P1,2Finasteride (high),3,1,Male,2,7,0,9275.4,31,7
+BC413,5984 P2,2Finasteride (high),3,2,Female,2,3,3.16,4563.2,34.35,3
+BC413,5984 P2,2Finasteride (high),3,2,Female,2,7,7.1,6292.8,24.3,7
+BC415,5978 P1,2Finasteride (high),3,1,Male,2,3,8.573333333,3194.9,5.95,3
+BC415,5978 P1,2Finasteride (high),3,1,Male,2,7,2.07,23785.6,108.65,7
+BC415,5978 P2,2Finasteride (high),3,2,Female,2,3,0,2085.9,7,3
+BC415,5978 P2,2Finasteride (high),3,2,Female,2,7,6.9,24811.7,107.85,7
+BC448,6038P2,2Finasteride (high),4,2,Female,4,3,7.56,5418,22.35,3
+BC448,6038P2,2Finasteride (high),4,2,Female,4,7,2.7,12484.2,73.05,7
+BC448,6038P2,2Finasteride (high),4,2,Female,4,15,7.2,27273.1,113.95,15
+BC448,6038P3,2Finasteride (high),4,3,Male,4,3,0,2123.7,7.1,3
+BC448,6038P3,2Finasteride (high),4,3,Male,4,7,3,14516.6,78.05,7
+BC448,6038P3,2Finasteride (high),4,3,Male,4,15,14.9,23634.9,77.15,15
+BC454,6028P1,2Finasteride (high),4,1,Male,4,3,8,5797.8,31.8,3
+BC454,6028P1,2Finasteride (high),4,1,Male,4,7,0,4170.9,14,7
+BC454,6028P1,2Finasteride (high),4,1,Male,4,15,5.7,21335.1,92.55,15
+BC454,6028P2,2Finasteride (high),4,2,Male,4,3,7.6,5411.9,24.45,3
+BC454,6028P2,2Finasteride (high),4,2,Male,4,7,2.9,9512.1,74.85,7
+BC454,6028P2,2Finasteride (high),4,2,Male,4,15,5.8,19159.1,86,15
+BC454,6028P3,2Finasteride (high),4,3,Female,4,3,8.7,4436.2,18.35,3
+BC454,6028P3,2Finasteride (high),4,3,Female,4,7,30.3,6699.1,16.55,7
+BC454,6028P3,2Finasteride (high),4,3,Female,4,15,10.2,18871.7,71.35,15
+BC454,6028P4,2Finasteride (high),4,4,Male,4,3,18.9,4806.8,19,3
+BC454,6028P4,2Finasteride (high),4,4,Male,4,7,2.4,14273.9,97.15,7
+BC454,6028P4,2Finasteride (high),4,4,Male,4,15,5.4,25010,114.85,15
+BC462,6025P1,2Finasteride (high),4,1,Female,4,3,75.4,1777.1,9,3
+BC462,6025P1,2Finasteride (high),4,1,Female,4,7,4.1,12455.4,61.45,7
+BC462,6025P1,2Finasteride (high),4,1,Female,4,15,5.2,18067.1,81.2,15
+BC462,6025P2,2Finasteride (high),4,2,Male,4,3,0,3820.7,12.8,3
+BC462,6025P2,2Finasteride (high),4,2,Male,4,7,1,12322.3,99.3,7
+BC462,6025P2,2Finasteride (high),4,2,Male,4,15,5.3,16697.8,94.05,15
+BC462,6025P3,2Finasteride (high),4,3,Male,4,3,0,1141.1,3.8,3
+BC462,6025P3,2Finasteride (high),4,3,Male,4,7,0.7,13442.6,67.75,7
+BC462,6025P3,2Finasteride (high),4,3,Male,4,15,3.9,25328.1,104.6,15
+BC462,6025P4,2Finasteride (high),4,4,Male,4,3,3.5,5047.1,32.7,3
+BC462,6025P4,2Finasteride (high),4,4,Male,4,7,2.8,13370,72.8,7
+BC462,6025P4,2Finasteride (high),4,4,Male,4,15,3.5,24501.7,98.55,15
+BC463,6039P1,2Finasteride (high),4,1,Female,3,3,3.146666667,2448.9,6.85,3
+BC463,6039P1,2Finasteride (high),4,1,Female,3,7,0.6,14284.9,95.85,7
+BC463,6039P1,2Finasteride (high),4,1,Female,3,15,3.3,27169.7,107.75,15
+BC463,6039P2,2Finasteride (high),4,2,Female,3,3,0,1704.1,5.7,3
+BC463,6039P2,2Finasteride (high),4,2,Female,3,7,1.7,14630.1,89.15,7
+BC463,6039P2,2Finasteride (high),4,2,Female,3,15,4.5,22397.4,94.95,15
+BC444,6032P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,2,3,0.813333333,4969.3,64,3
+BC444,6032P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,2,7,4.5,8516.7,34.2,7
+BC444,6032P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,2,15,25.5,20462.4,71.75,15
+BC444,6032P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,2,3,0,4528.5,15.2,3
+BC444,6032P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,2,7,8.3,16054.8,77.05,7
+BC444,6032P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,2,15,10.3,26479.8,110.85,15
+BC446,6026P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,4,3,2.853333333,1460.6,15.4,3
+BC446,6026P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,4,7,3.5,10172.3,47.85,7
+BC446,6026P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,4,15,7.8,23533.6,90.9,15
+BC446,6026P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,4,3,0,6687.1,22.4,3
+BC446,6026P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,4,7,0.6,4535.5,58.55,7
+BC446,6026P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,4,15,8.4,17568.6,107.55,15
+BC446,6026P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,3,24.48,2327.6,10.1,3
+BC446,6026P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,7,0,868.8,2.9,7
+BC446,6026P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,15,5.5,22949.8,110.6,15
+BC449,6024P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,3,3,0.6,664.2,2.05,3
+BC449,6024P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,3,7,4.2,15132.6,70.3,7
+BC449,6024P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,3,15,12,22576.3,97.65,15
+BC449,6024P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,3,3,0,1411.1,4.7,3
+BC449,6024P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,3,7,3.4,8292.3,36.45,7
+BC449,6024P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,3,15,7,21404.5,90.75,15
+BC449,6024P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,3,3,10.28,2695.4,15.4,3
+BC449,6024P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,3,7,11.4,10356.4,35.7,7
+BC449,6024P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,3,15,7.1,24710.4,85.7,15
+BC467,6041P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,4,3,0,3129.6,10.5,3
+BC467,6041P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,4,7,1.5,9482.8,70.7,7
+BC467,6041P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,4,15,4.3,22778.8,104.55,15
+BC467,6041P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,3,11.30666667,4221.6,22.2,3
+BC467,6041P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,7,0.4,3247,18.65,7
+BC467,6041P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,15,7.1,28757,93.8,15
+BC467,6041P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,3,0,2074.2,6.9,3
+BC467,6041P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,7,0,9851.4,33,7
+BC467,6041P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,15,4,25998.3,90.95,15
+BC467,6041P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,3,10.61333333,1395.4,10.95,3
+BC467,6041P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,7,1.7,7181.2,38.55,7
+BC467,6041P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,15,4.1,29223.7,123.65,15
+BC468,6034P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,3,3,1.04,1186.9,20.65,3
+BC468,6034P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,3,7,0.7,11249.1,44.1,7
+BC468,6034P2,3Allo (10mg/mL) + Finasteride (high),4,2,Male,3,15,5.5,26119.8,110.1,15
+BC468,6034P3,3Allo (10mg/mL) + Finasteride (high),4,3,Male,3,3,0.253333333,7807.4,68.65,3
+BC468,6034P3,3Allo (10mg/mL) + Finasteride (high),4,3,Male,3,7,4.6,14110.5,68.85,7
+BC468,6034P3,3Allo (10mg/mL) + Finasteride (high),4,3,Male,3,15,6.7,28141.3,109.3,15
+BC469,6035P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,2,3,0.013333333,1290.2,4.3,3
+BC469,6035P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,2,7,2.3,15512.3,98.4,7
+BC469,6035P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,2,15,10.5,28854,123.8,15
+BC469,6035P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,2,3,8.906666667,9772.2,44.8,3
+BC469,6035P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,2,7,1.7,11254.6,68,7
+BC469,6035P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,2,15,14.3,19908.7,78.1,15
+BC470,6033P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,3,0,308.7,1,3
+BC470,6033P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,7,2.7,9986.3,61.75,7
+BC470,6033P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,15,9.3,33265,121.55,15
+BC470,6033P3,3Allo (10mg/mL) + Finasteride (high),4,3,Male,4,3,0.68,6747.8,42.7,3
+BC470,6033P3,3Allo (10mg/mL) + Finasteride (high),4,3,Male,4,7,0.4,15303,99.35,7
+BC470,6033P3,3Allo (10mg/mL) + Finasteride (high),4,3,Male,4,15,10.1,28396.6,117.85,15
+BC470,6033P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,3,0,1137.1,3.8,3
+BC470,6033P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,7,2.8,19957,98.8,7
+BC470,6033P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,15,6.1,31510.5,113.85,15
+BC471,6036P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,3,3,0,742.1,2.5,3
+BC471,6036P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,3,7,2.8,14987.5,95.55,7
+BC471,6036P1,3Allo (10mg/mL) + Finasteride (high),4,1,Female,3,15,2.8,24838.8,124.4,15
+BC471,6036P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,3,3,0,1488.1,5,3
+BC471,6036P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,3,7,5.1,16378.3,72.85,7
+BC471,6036P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,3,15,9.1,26908.4,111.45,15
+BC471,6036P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,3,3,1.453333333,3276.4,18.15,3
+BC471,6036P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,3,7,6,862.24,37.9,7
+BC471,6036P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,3,15,2.2,21869.2,95.3,15
+BC472,6040P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,4,3,1.906666667,3215.9,36.65,3
+BC472,6040P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,4,7,1.7,14067,84.95,7
+BC472,6040P1,3Allo (10mg/mL) + Finasteride (high),4,1,Male,4,15,6.7,17348.8,93.8,15
+BC472,6040P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,3,0,5330.2,17.8,3
+BC472,6040P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,7,3.6,11934,70.75,7
+BC472,6040P2,3Allo (10mg/mL) + Finasteride (high),4,2,Female,4,15,5.9,27084,123.6,15
+BC472,6040P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,3,0,9197.1,30.8,3
+BC472,6040P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,7,0.8,12651.8,80.25,7
+BC472,6040P3,3Allo (10mg/mL) + Finasteride (high),4,3,Female,4,15,4.7,28620.8,128.1,15
+BC472,6040P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,3,0,3200.4,10.7,3
+BC472,6040P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,7,0.6,9858.6,28.75,7
+BC472,6040P4,3Allo (10mg/mL) + Finasteride (high),4,4,Female,4,15,14.5,14560.5,67.1,15
