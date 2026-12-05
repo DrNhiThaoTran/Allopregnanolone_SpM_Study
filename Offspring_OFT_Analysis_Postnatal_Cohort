@@ -1,0 +1,873 @@
+> # Variables to test
+> 
+> variables <- c(
++   "Duration_IZ", 
++   "Total_distance",
++   "Total_velocity",
++   "Day_numeric",
++   "Litter_Size")
+> 
+> # Convert Day to a categorical variable
+> Offspring_Postnatal_Cohort_OFT$Day <- factor(
++   Offspring_Postnatal_Cohort_OFT$Day,
++   levels = c(3, 7, 15)
++ )
+> 
+> 
+> # Convert dependent variables to numeric
+> Offspring_Postnatal_Cohort_OFT[variables] <- lapply(Offspring_Postnatal_Cohort_OFT[variables], function(x) {
++   as.numeric(as.character(x))
++ })
+> 
+> 
+> # Convert independent variable to factor
+> Offspring_Postnatal_Cohort_OFT$Group <- as.factor(Offspring_Postnatal_Cohort_OFT$Group)
+> Offspring_Postnatal_Cohort_OFT$Dam_ID <- as.factor(Offspring_Postnatal_Cohort_OFT$Dam_ID)
+> Offspring_Postnatal_Cohort_OFT$Sex <- as.factor(Offspring_Postnatal_Cohort_OFT$Sex)
+> 
+> 
+> #Analysis of Duaration_IZ
+> 
+> # Mean +/- SD
+> Duration_IZ_summary <- Offspring_Postnatal_Cohort_OFT %>%
++   group_by(Group, Day) %>%
++   summarise(
++     n = sum(!is.na(Duration_IZ)),
++     Number_of_dams = n_distinct(Dam_ID),
++     Mean_Duration_IZ = mean(Duration_IZ, na.rm = TRUE),
++     SD_Duration_IZ = sd(Duration_IZ, na.rm = TRUE),
++     SEM_Duration_IZ = SD_Duration_IZ / sqrt(n),
++     Mean_SD = paste0(
++       round(Mean_Duration_IZ, 2),
++       " ± ",
++       round(SD_Duration_IZ, 2)
++     ),
++     .groups = "drop"
++   )
+> 
+> print(Duration_IZ_summary, n = Inf)
+# A tibble: 9 × 8
+  Group                                Day       n Number_of_dams Mean_Duration_IZ SD_Duration_IZ SEM_Duration_IZ Mean_SD      
+  <fct>                                <fct> <int>          <int>            <dbl>          <dbl>           <dbl> <chr>        
+1 1Control                             3        30             11             6.97          17.9            3.26  6.97 ± 17.87 
+2 1Control                             7        30             11             2.94           2.19           0.401 2.94 ± 2.19  
+3 1Control                             15        9              4             8.39           3.36           1.12  8.39 ± 3.36  
+4 2Finasteride (high)                  3        31             12            10.7           18.8            3.37  10.71 ± 18.78
+5 2Finasteride (high)                  7        31             12             6.26           8.71           1.56  6.26 ± 8.71  
+6 2Finasteride (high)                  15       12              4             6.24           3.29           0.951 6.24 ± 3.29  
+7 3Allo (10mg/mL) + Finasteride (high) 3        26              9             2.89           5.74           1.13  2.89 ± 5.74  
+8 3Allo (10mg/mL) + Finasteride (high) 7        26              9             2.90           2.68           0.526 2.9 ± 2.68   
+9 3Allo (10mg/mL) + Finasteride (high) 15       26              9             8.13           4.76           0.933 8.13 ± 4.76  
+> 
+> # Fit linear mixed-effects repeated-measures model
+> 
+> model_Duration_IZ <- lmer(
++   Duration_IZ ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = TRUE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Display model results
+> summary(model_Duration_IZ)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Duration_IZ ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) +      (1 | Dam_ID:Offspring_ID)
+   Data: Offspring_Postnatal_Cohort_OFT
+
+REML criterion at convergence: 1626.6
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-1.1279 -0.3410 -0.1421  0.0830  8.2744 
+
+Random effects:
+ Groups              Name        Variance Std.Dev.
+ Dam_ID:Offspring_ID (Intercept)   0.000   0.00   
+ Dam_ID              (Intercept)   3.064   1.75   
+ Residual                        111.088  10.54   
+Number of obs: 221, groups:  Dam_ID:Offspring_ID, 87; Dam_ID, 32
+
+Fixed effects:
+                                                Estimate Std. Error       df t value Pr(>|t|)  
+(Intercept)                                       9.2441     3.9711  27.1928   2.328   0.0276 *
+Group2Finasteride (high)                          3.8385     2.8052  72.9329   1.368   0.1754  
+Group3Allo (10mg/mL) + Finasteride (high)        -4.1847     2.9622  67.7689  -1.413   0.1623  
+Day7                                             -4.0258     2.7214 163.9711  -1.479   0.1410  
+Day15                                             1.4750     4.1057 205.2039   0.359   0.7198  
+Litter_Size                                      -0.4250     1.0889  16.3185  -0.390   0.7013  
+SexMale                                          -1.9674     1.4894 128.3324  -1.321   0.1889  
+Group2Finasteride (high):Day7                    -0.4184     3.8174 163.9711  -0.110   0.9129  
+Group3Allo (10mg/mL) + Finasteride (high):Day7    4.0296     3.9939 163.9711   1.009   0.3145  
+Group2Finasteride (high):Day15                   -5.6335     5.5859 209.9999  -1.009   0.3144  
+Group3Allo (10mg/mL) + Finasteride (high):Day15   3.7673     5.0401 208.7693   0.747   0.4556  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+                 (Intr) Gr2F() Gr3A(10/L)+F() Day7   Day15  Lttr_S SexMal G2F():D7 G3A(10/L)+F():D7 G2F():D1
+Grp2Fn(hgh)      -0.345                                                                                     
+Gr3A(10/L)+F()   -0.267  0.482                                                                              
+Day7             -0.343  0.485  0.459                                                                       
+Day15            -0.340  0.325  0.298          0.331                                                        
+Litter_Size      -0.843 -0.012 -0.103          0.000  0.125                                                 
+SexMale          -0.185 -0.024  0.072          0.000  0.018 -0.002                                          
+Grp2F(h):D7       0.244 -0.680 -0.327         -0.713 -0.236  0.000  0.000                                   
+G3A(10/L)+F():D7  0.233 -0.331 -0.674         -0.681 -0.226  0.000  0.000  0.486                            
+Grp2F():D15       0.349 -0.463 -0.207         -0.244 -0.750 -0.209 -0.019  0.342    0.166                   
+G3A(10/L)+F():D1  0.277 -0.264 -0.529         -0.270 -0.815 -0.102 -0.015  0.192    0.396            0.611  
+optimizer (nloptwrap) convergence code: 0 (OK)
+boundary (singular) fit: see help('isSingular')
+
+> 
+> # Assess significance of all fixed effects
+> anova_Duration_IZ <- anova(
++   model_Duration_IZ,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Duration_IZ)
+Type II Analysis of Variance Table with Satterthwaite's method
+            Sum Sq Mean Sq NumDF   DenDF F value Pr(>F)  
+Group       542.59  271.30     2  13.761  2.4422 0.1237  
+Day         659.58  329.79     2 186.523  2.9687 0.0538 .
+Litter_Size  16.92   16.92     1  16.318  0.1524 0.7013  
+Sex         193.83  193.83     1 128.332  1.7448 0.1889  
+Group:Day   480.55  120.14     4 192.837  1.0815 0.3669  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Duration_IZ)
+                                    (Intercept)                        Group2Finasteride (high)       Group3Allo (10mg/mL) + Finasteride (high) 
+                                      9.2441247                                       3.8384672                                      -4.1847090 
+                                           Day7                                           Day15                                     Litter_Size 
+                                     -4.0257744                                       1.4749911                                      -0.4250283 
+                                        SexMale                   Group2Finasteride (high):Day7  Group3Allo (10mg/mL) + Finasteride (high):Day7 
+                                     -1.9673951                                      -0.4184191                                       4.0296206 
+                 Group2Finasteride (high):Day15 Group3Allo (10mg/mL) + Finasteride (high):Day15 
+                                     -5.6334888                                       3.7673166 
+> 
+> # Coefficient estimates and significance
+> summary(model_Duration_IZ)$coefficients
+                                                  Estimate Std. Error        df    t value   Pr(>|t|)
+(Intercept)                                      9.2441247   3.971079  27.19285  2.3278619 0.02760058
+Group2Finasteride (high)                         3.8384672   2.805199  72.93290  1.3683404 0.17540620
+Group3Allo (10mg/mL) + Finasteride (high)       -4.1847090   2.962166  67.76892 -1.4127191 0.16231459
+Day7                                            -4.0257744   2.721369 163.97111 -1.4793193 0.14097360
+Day15                                            1.4749911   4.105725 205.20388  0.3592523 0.71977578
+Litter_Size                                     -0.4250283   1.088908  16.31846 -0.3903252 0.70134413
+SexMale                                         -1.9673951   1.489429 128.33241 -1.3209058 0.18888332
+Group2Finasteride (high):Day7                   -0.4184191   3.817434 163.97111 -0.1096074 0.91285476
+Group3Allo (10mg/mL) + Finasteride (high):Day7   4.0296206   3.993879 163.97111  1.0089492 0.31448554
+Group2Finasteride (high):Day15                  -5.6334888   5.585859 209.99995 -1.0085269 0.31436222
+Group3Allo (10mg/mL) + Finasteride (high):Day15  3.7673166   5.040059 208.76930  0.7474747 0.45561814
+> 
+> # 95% confidence intervals
+> confint(
++   model_Duration_IZ,
++   parm = "beta_",
++   method = "Wald"
++ )
+                                                     2.5 %     97.5 %
+(Intercept)                                       1.460952 17.0272974
+Group2Finasteride (high)                         -1.659622  9.3365562
+Group3Allo (10mg/mL) + Finasteride (high)        -9.990449  1.6210305
+Day7                                             -9.359561  1.3080118
+Day15                                            -6.572083  9.5220648
+Litter_Size                                      -2.559249  1.7091924
+SexMale                                          -4.886622  0.9518317
+Group2Finasteride (high):Day7                    -7.900453  7.0636148
+Group3Allo (10mg/mL) + Finasteride (high):Day7   -3.798237 11.8574787
+Group2Finasteride (high):Day15                  -16.581571  5.3145934
+Group3Allo (10mg/mL) + Finasteride (high):Day15  -6.111017 13.6456505
+> 
+> # Additive model using maximum likelihood
+> model_additive_Duration_IZ <- lmer(
++   Duration_IZ ~ Group + Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Group × Day interaction
+> model_day_interaction_Duration_IZ <- lmer(
++   Duration_IZ ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Day interaction
+> anova(
++   model_additive_Duration_IZ,
++   model_day_interaction_Duration_IZ
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_additive_Duration_IZ: Duration_IZ ~ Group + Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_interaction_Duration_IZ: Duration_IZ ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                  npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_Duration_IZ          10 1686.3 1720.3 -833.17   1666.3                     
+model_day_interaction_Duration_IZ   14 1690.0 1737.5 -830.98   1662.0 4.3888  4     0.3559
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Duration_IZ <- lmer(
++   Duration_IZ ~ Group * Day + Group * Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Litter_Size interaction
+> anova(
++   model_day_interaction_Duration_IZ,
++   model_litter_interaction_Duration_IZ
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Duration_IZ: Duration_IZ ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_litter_interaction_Duration_IZ: Duration_IZ ~ Group * Day + Group * Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                     npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Duration_IZ      14 1690.0 1737.5 -830.98   1662.0                     
+model_litter_interaction_Duration_IZ   16 1693.1 1747.5 -830.57   1661.1 0.8218  2     0.6631
+> 
+> # Group × sex interaction
+> model_sex_interaction_Duration_IZ <- lmer(
++   Duration_IZ ~ Group * Day + Group * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Sex interaction
+> anova(
++   model_day_interaction_Duration_IZ,
++   model_sex_interaction_Duration_IZ
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Duration_IZ: Duration_IZ ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_sex_interaction_Duration_IZ: Duration_IZ ~ Group * Day + Group * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                  npar    AIC    BIC  logLik deviance Chisq Df Pr(>Chisq)
+model_day_interaction_Duration_IZ   14 1690.0 1737.5 -830.98   1662.0                    
+model_sex_interaction_Duration_IZ   16 1693.8 1748.2 -830.89   1661.8 0.171  2     0.9181
+> 
+> # Day × Sex interaction
+> model_day_sex_interaction_Duration_IZ <- lmer(
++   Duration_IZ ~ Group * Day + Day * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Day × Sex interaction
+> anova(
++   model_day_interaction_Duration_IZ,
++   model_day_sex_interaction_Duration_IZ
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Duration_IZ: Duration_IZ ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_sex_interaction_Duration_IZ: Duration_IZ ~ Group * Day + Day * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                      npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Duration_IZ       14 1690.0 1737.5 -830.98   1662.0                     
+model_day_sex_interaction_Duration_IZ   16 1692.6 1747.0 -830.31   1660.6 1.3392  2     0.5119
+> 
+> 
+> # Analysis of Total_distance
+> 
+> # Mean +/- SD
+> Total_distance_summary <- Offspring_Postnatal_Cohort_OFT %>%
++   group_by(Group, Day) %>%
++   summarise(
++     n = sum(!is.na(Total_distance)),
++     Number_of_dams = n_distinct(Dam_ID),
++     Mean_Total_distance = mean(Total_distance, na.rm = TRUE),
++     SD_Total_distance = sd(Total_distance, na.rm = TRUE),
++     SEM_Total_distance = SD_Total_distance / sqrt(n),
++     Mean_SD = paste0(
++       round(Mean_Total_distance, 2),
++       " ± ",
++       round(SD_Total_distance, 2)
++     ),
++     .groups = "drop"
++   )
+> 
+> print(Total_distance_summary, n = Inf)
+# A tibble: 9 × 8
+  Group                                Day       n Number_of_dams Mean_Total_distance SD_Total_distance SEM_Total_distance Mean_SD           
+  <fct>                                <fct> <int>          <int>               <dbl>             <dbl>              <dbl> <chr>             
+1 1Control                             3        30             11               5846.             3979.               726. 5845.64 ± 3978.65 
+2 1Control                             7        30             11              14307.             4621.               844. 14307.43 ± 4621.02
+3 1Control                             15        9              4              29021.             4873.              1624. 29021.48 ± 4873.23
+4 2Finasteride (high)                  3        31             12               6679.             5404.               971. 6678.87 ± 5404.04 
+5 2Finasteride (high)                  7        31             12              15935.             6154.              1105. 15934.85 ± 6153.74
+6 2Finasteride (high)                  15       12              4              22454.             3608.              1041. 22453.81 ± 3607.64
+7 3Allo (10mg/mL) + Finasteride (high) 3        26              9               3472.             2692.               528. 3471.73 ± 2692.1  
+8 3Allo (10mg/mL) + Finasteride (high) 7        26              9              10839.             4780.               937. 10838.62 ± 4779.7 
+9 3Allo (10mg/mL) + Finasteride (high) 15       26              9              24764.             4527.               888. 24764.22 ± 4526.64
+> 
+> # Fit linear mixed-effects repeated-measures model
+> 
+> model_Total_distance <- lmer(
++   Total_distance ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = TRUE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Display model results
+> summary(model_Total_distance)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Total_distance ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) +      (1 | Dam_ID:Offspring_ID)
+   Data: Offspring_Postnatal_Cohort_OFT
+
+REML criterion at convergence: 4160.1
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.44815 -0.60148  0.04086  0.53776  2.72534 
+
+Random effects:
+ Groups              Name        Variance  Std.Dev. 
+ Dam_ID:Offspring_ID (Intercept) 5.755e-08 2.399e-04
+ Dam_ID              (Intercept) 5.625e+06 2.372e+03
+ Residual                        1.695e+07 4.117e+03
+Number of obs: 221, groups:  Dam_ID:Offspring_ID, 87; Dam_ID, 32
+
+Fixed effects:
+                                                Estimate Std. Error       df t value Pr(>|t|)    
+(Intercept)                                      8557.89    2320.19    35.91   3.688 0.000742 ***
+Group2Finasteride (high)                         1101.31    1458.88    55.19   0.755 0.453520    
+Group3Allo (10mg/mL) + Finasteride (high)       -1993.03    1558.20    51.84  -1.279 0.206573    
+Day7                                             8461.79    1063.11   181.83   7.959  1.8e-13 ***
+Day15                                           21757.25    1696.75   203.60  12.823  < 2e-16 ***
+Litter_Size                                      -937.58     685.70    28.67  -1.367 0.182150    
+SexMale                                           215.91     649.53   209.74   0.332 0.739913    
+Group2Finasteride (high):Day7                     794.19    1491.29   181.83   0.533 0.594992    
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -1094.91    1560.21   181.83  -0.702 0.483720    
+Group2Finasteride (high):Day15                  -3367.77    2278.22   199.50  -1.478 0.140919    
+Group3Allo (10mg/mL) + Finasteride (high):Day15  -464.77    2045.24   198.13  -0.227 0.820468    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+                 (Intr) Gr2F() Gr3A(10/L)+F() Day7   Day15  Lttr_S SexMal G2F():D7 G3A(10/L)+F():D7 G2F():D1
+Grp2Fn(hgh)      -0.299                                                                                     
+Gr3A(10/L)+F()   -0.200  0.485                                                                              
+Day7             -0.229  0.364  0.341                                                                       
+Day15            -0.222  0.243  0.221          0.313                                                        
+Litter_Size      -0.882 -0.026 -0.124          0.000  0.076                                                 
+SexMale          -0.132 -0.021  0.042          0.000  0.009 -0.003                                          
+Grp2F(h):D7       0.163 -0.511 -0.243         -0.713 -0.223  0.000  0.000                                   
+G3A(10/L)+F():D7  0.156 -0.248 -0.501         -0.681 -0.213  0.000  0.000  0.486                            
+Grp2F():D15       0.229 -0.336 -0.155         -0.233 -0.750 -0.129 -0.005  0.327    0.159                   
+G3A(10/L)+F():D1  0.184 -0.202 -0.388         -0.260 -0.830 -0.063 -0.007  0.185    0.381            0.622  
+optimizer (nloptwrap) convergence code: 0 (OK)
+boundary (singular) fit: see help('isSingular')
+
+> 
+> # Assess significance of all fixed effects
+> anova_Total_distance <- anova(
++   model_Total_distance,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Total_distance)
+Type II Analysis of Variance Table with Satterthwaite's method
+                Sum Sq    Mean Sq NumDF   DenDF  F value  Pr(>F)    
+Group       1.0978e+08   54890898     2  26.709   3.2378 0.05507 .  
+Day         1.1879e+10 5939624675     2 189.036 350.3597 < 2e-16 ***
+Litter_Size 3.1695e+07   31694709     1  28.668   1.8696 0.18215    
+Sex         1.8732e+06    1873218     1 209.737   0.1105 0.73991    
+Group:Day   1.1660e+08   29149814     4 190.628   1.7195 0.14730    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Total_distance)
+                                    (Intercept)                        Group2Finasteride (high)       Group3Allo (10mg/mL) + Finasteride (high) 
+                                      8557.8922                                       1101.3067                                      -1993.0255 
+                                           Day7                                           Day15                                     Litter_Size 
+                                      8461.7933                                      21757.2505                                       -937.5796 
+                                        SexMale                   Group2Finasteride (high):Day7  Group3Allo (10mg/mL) + Finasteride (high):Day7 
+                                       215.9097                                        794.1912                                      -1094.9110 
+                 Group2Finasteride (high):Day15 Group3Allo (10mg/mL) + Finasteride (high):Day15 
+                                     -3367.7653                                       -464.7697 
+> 
+> # Coefficient estimates and significance
+> summary(model_Total_distance)$coefficients
+                                                  Estimate Std. Error        df    t value     Pr(>|t|)
+(Intercept)                                      8557.8922  2320.1852  35.90522  3.6884522 7.420839e-04
+Group2Finasteride (high)                         1101.3067  1458.8812  55.18588  0.7548982 4.535198e-01
+Group3Allo (10mg/mL) + Finasteride (high)       -1993.0255  1558.1967  51.83677 -1.2790590 2.065726e-01
+Day7                                             8461.7933  1063.1066 181.82996  7.9594964 1.801842e-13
+Day15                                           21757.2505  1696.7458 203.59511 12.8229290 5.578459e-28
+Litter_Size                                      -937.5796   685.7048  28.66770 -1.3673224 1.821501e-01
+SexMale                                           215.9097   649.5320 209.73668  0.3324081 7.399131e-01
+Group2Finasteride (high):Day7                     794.1912  1491.2858 181.82996  0.5325546 5.949921e-01
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -1094.9110  1560.2140 181.82996 -0.7017698 4.837200e-01
+Group2Finasteride (high):Day15                  -3367.7653  2278.2151 199.49994 -1.4782473 1.409187e-01
+Group3Allo (10mg/mL) + Finasteride (high):Day15  -464.7697  2045.2428 198.12868 -0.2272443 8.204681e-01
+> 
+> # 95% confidence intervals
+> confint(
++   model_Total_distance,
++   parm = "beta_",
++   method = "Wald"
++ )
+                                                    2.5 %     97.5 %
+(Intercept)                                      4010.413 13105.3716
+Group2Finasteride (high)                        -1758.048  3960.6613
+Group3Allo (10mg/mL) + Finasteride (high)       -5047.035  1060.9839
+Day7                                             6378.143 10545.4440
+Day15                                           18431.690 25082.8111
+Litter_Size                                     -2281.536   406.3772
+SexMale                                         -1057.150  1488.9691
+Group2Finasteride (high):Day7                   -2128.675  3717.0577
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -4152.874  1963.0522
+Group2Finasteride (high):Day15                  -7832.985  1097.4541
+Group3Allo (10mg/mL) + Finasteride (high):Day15 -4473.372  3543.8325
+> 
+> # Additive model using maximum likelihood
+> model_additive_Total_distance <- lmer(
++   Total_distance ~ Group + Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Group × Day interaction
+> model_day_interaction_Total_distance <- lmer(
++   Total_distance ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Day interaction
+> anova(
++   model_additive_Total_distance,
++   model_day_interaction_Total_distance
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_additive_Total_distance: Total_distance ~ Group + Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_interaction_Total_distance: Total_distance ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                     npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_additive_Total_distance          10 4358.9 4392.8 -2169.4   4338.9                     
+model_day_interaction_Total_distance   14 4359.6 4407.1 -2165.8   4331.6 7.2801  4     0.1218
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Total_distance <- lmer(
++   Total_distance ~ Group * Day + Group * Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Litter_Size interaction
+> anova(
++   model_day_interaction_Total_distance,
++   model_litter_interaction_Total_distance
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Total_distance: Total_distance ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_litter_interaction_Total_distance: Total_distance ~ Group * Day + Group * Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                        npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Total_distance      14 4359.6 4407.1 -2165.8   4331.6                     
+model_litter_interaction_Total_distance   16 4361.9 4416.3 -2165.0   4329.9 1.6332  2     0.4419
+> 
+> # Group × sex interaction
+> model_sex_interaction_Total_distance <- lmer(
++   Total_distance ~ Group * Day + Group * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Sex interaction
+> anova(
++   model_day_interaction_Total_distance,
++   model_sex_interaction_Total_distance
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Total_distance: Total_distance ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_sex_interaction_Total_distance: Total_distance ~ Group * Day + Group * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                     npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Total_distance   14 4359.6 4407.1 -2165.8   4331.6                     
+model_sex_interaction_Total_distance   16 4362.6 4416.9 -2165.3   4330.6 1.0151  2      0.602
+> 
+> # Day × Sex interaction
+> model_day_sex_interaction_Total_distance <- lmer(
++   Total_distance ~ Group * Day + Day * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Day × Sex interaction
+> anova(
++   model_day_interaction_Total_distance,
++   model_day_sex_interaction_Total_distance
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Total_distance: Total_distance ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_sex_interaction_Total_distance: Total_distance ~ Group * Day + Day * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                         npar    AIC    BIC  logLik deviance  Chisq Df Pr(>Chisq)
+model_day_interaction_Total_distance       14 4359.6 4407.1 -2165.8   4331.6                     
+model_day_sex_interaction_Total_distance   16 4361.2 4415.6 -2164.6   4329.2 2.3397  2     0.3104
+> 
+> 
+> # Analysis of Total_velocity
+> 
+> # Mean +/- SD
+> Total_velocity_summary <- Offspring_Postnatal_Cohort_OFT %>%
++   group_by(Group, Day) %>%
++   summarise(
++     n = sum(!is.na(Total_velocity)),
++     Number_of_dams = n_distinct(Dam_ID),
++     Mean_Total_velocity = mean(Total_velocity, na.rm = TRUE),
++     SD_Total_velocity = sd(Total_velocity, na.rm = TRUE),
++     SEM_Total_velocity = SD_Total_velocity / sqrt(n),
++     Mean_SD = paste0(
++       round(Mean_Total_velocity, 2),
++       " ± ",
++       round(SD_Total_velocity, 2)
++     ),
++     .groups = "drop"
++   )
+> 
+> print(Total_velocity_summary, n = Inf)
+# A tibble: 9 × 8
+  Group                Day       n Number_of_dams Mean_Total_velocity SD_Total_velocity
+  <fct>                <fct> <int>          <int>               <dbl>             <dbl>
+1 1Control             3        30             11                28.5              23.3
+2 1Control             7        30             11                76.0              21.7
+3 1Control             15        9              4               111.               18.6
+4 2Finasteride (high)  3        31             12                28.9              23.3
+5 2Finasteride (high)  7        31             12                75.3              24.6
+6 2Finasteride (high)  15       12              4                94.7              14.1
+7 3Allo (10mg/mL) + F… 3        26              9                19.5              18.3
+8 3Allo (10mg/mL) + F… 7        26              9                59.0              26.5
+9 3Allo (10mg/mL) + F… 15       26              9               104.               17.0
+# ℹ 2 more variables: SEM_Total_velocity <dbl>, Mean_SD <chr>
+> 
+> # Fit linear mixed-effects repeated-measures model
+> 
+> model_Total_velocity <- lmer(
++   Total_velocity ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = TRUE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Display model results
+> summary(model_Total_velocity)
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: Total_velocity ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) +  
+    (1 | Dam_ID:Offspring_ID)
+   Data: Offspring_Postnatal_Cohort_OFT
+
+REML criterion at convergence: 1915.4
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.59437 -0.56002 -0.06196  0.62947  2.35288 
+
+Random effects:
+ Groups              Name        Variance  Std.Dev. 
+ Dam_ID:Offspring_ID (Intercept) 1.830e-12 1.353e-06
+ Dam_ID              (Intercept) 7.694e+01 8.771e+00
+ Residual                        4.041e+02 2.010e+01
+Number of obs: 221, groups:  Dam_ID:Offspring_ID, 87; Dam_ID, 32
+
+Fixed effects:
+                                                Estimate Std. Error       df t value
+(Intercept)                                      39.4348     9.7963  39.7983   4.025
+Group2Finasteride (high)                          0.3053     6.3694  68.9625   0.048
+Group3Allo (10mg/mL) + Finasteride (high)        -7.0997     6.7748  64.4896  -1.048
+Day7                                             47.4667     5.1902 182.8230   9.145
+Day15                                            75.0877     8.1651 208.0116   9.196
+Litter_Size                                      -4.2352     2.8369  29.6959  -1.493
+SexMale                                           4.3359     3.0821 203.4298   1.407
+Group2Finasteride (high):Day7                    -1.1260     7.2806 182.8230  -0.155
+Group3Allo (10mg/mL) + Finasteride (high):Day7   -7.9724     7.6171 182.8230  -1.047
+Group2Finasteride (high):Day15                   -2.7637    11.0012 204.3468  -0.251
+Group3Allo (10mg/mL) + Finasteride (high):Day15   9.1316     9.8869 202.7368   0.924
+                                                Pr(>|t|)    
+(Intercept)                                     0.000248 ***
+Group2Finasteride (high)                        0.961910    
+Group3Allo (10mg/mL) + Finasteride (high)       0.298565    
+Day7                                             < 2e-16 ***
+Day15                                            < 2e-16 ***
+Litter_Size                                     0.146017    
+SexMale                                         0.161019    
+Group2Finasteride (high):Day7                   0.877259    
+Group3Allo (10mg/mL) + Finasteride (high):Day7  0.296642    
+Group2Finasteride (high):Day15                  0.801899    
+Group3Allo (10mg/mL) + Finasteride (high):Day15 0.356792    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+                 (Intr) Gr2F() Gr3A(10/L)+F() Day7   Day15  Lttr_S SexMal G2F():D7
+Grp2Fn(hgh)      -0.313                                                           
+Gr3A(10/L)+F()   -0.220  0.485                                                    
+Day7             -0.265  0.407  0.383                                             
+Day15            -0.259  0.273  0.248          0.318                              
+Litter_Size      -0.871 -0.021 -0.116          0.000  0.091                       
+SexMale          -0.151 -0.022  0.051          0.000  0.012 -0.003                
+Grp2F(h):D7       0.189 -0.572 -0.273         -0.713 -0.227  0.000  0.000         
+G3A(10/L)+F():D7  0.181 -0.278 -0.562         -0.681 -0.217  0.000  0.000  0.486  
+Grp2F():D15       0.267 -0.379 -0.174         -0.236 -0.750 -0.153 -0.009  0.331  
+G3A(10/L)+F():D1  0.214 -0.225 -0.437         -0.262 -0.826 -0.075 -0.010  0.187  
+                 G3A(10/L)+F():D7 G2F():D1
+Grp2Fn(hgh)                               
+Gr3A(10/L)+F()                            
+Day7                                      
+Day15                                     
+Litter_Size                               
+SexMale                                   
+Grp2F(h):D7                               
+G3A(10/L)+F():D7                          
+Grp2F():D15       0.161                   
+G3A(10/L)+F():D1  0.385            0.619  
+optimizer (nloptwrap) convergence code: 0 (OK)
+boundary (singular) fit: see help('isSingular')
+
+> 
+> # Assess significance of all fixed effects
+> anova_Total_velocity <- anova(
++   model_Total_velocity,
++   type = 2,
++   ddf = "Satterthwaite"
++ )
+> 
+> print(anova_Total_velocity)
+Type II Analysis of Variance Table with Satterthwaite's method
+            Sum Sq Mean Sq NumDF   DenDF  F value Pr(>F)    
+Group         1045     522     2  27.037   1.2925 0.2910    
+Day         194303   97152     2 191.963 240.4332 <2e-16 ***
+Litter_Size    901     901     1  29.696   2.2287 0.1460    
+Sex            800     800     1 203.430   1.9790 0.1610    
+Group:Day     2222     555     4 194.068   1.3746 0.2442    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Fixed-effect coefficients
+> fixef(model_Total_velocity)
+                                    (Intercept) 
+                                      39.434792 
+                       Group2Finasteride (high) 
+                                       0.305292 
+      Group3Allo (10mg/mL) + Finasteride (high) 
+                                      -7.099742 
+                                           Day7 
+                                      47.466667 
+                                          Day15 
+                                      75.087652 
+                                    Litter_Size 
+                                      -4.235215 
+                                        SexMale 
+                                       4.335889 
+                  Group2Finasteride (high):Day7 
+                                      -1.126022 
+ Group3Allo (10mg/mL) + Finasteride (high):Day7 
+                                      -7.972436 
+                 Group2Finasteride (high):Day15 
+                                      -2.763691 
+Group3Allo (10mg/mL) + Finasteride (high):Day15 
+                                       9.131579 
+> 
+> # Coefficient estimates and significance
+> summary(model_Total_velocity)$coefficients
+                                                 Estimate Std. Error        df
+(Intercept)                                     39.434792   9.796327  39.79830
+Group2Finasteride (high)                         0.305292   6.369434  68.96250
+Group3Allo (10mg/mL) + Finasteride (high)       -7.099742   6.774763  64.48964
+Day7                                            47.466667   5.190174 182.82305
+Day15                                           75.087652   8.165120 208.01160
+Litter_Size                                     -4.235215   2.836932  29.69589
+SexMale                                          4.335889   3.082140 203.42985
+Group2Finasteride (high):Day7                   -1.126022   7.280580 182.82305
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -7.972436   7.617093 182.82305
+Group2Finasteride (high):Day15                  -2.763691  11.001197 204.34681
+Group3Allo (10mg/mL) + Finasteride (high):Day15  9.131579   9.886930 202.73675
+                                                    t value     Pr(>|t|)
+(Intercept)                                      4.02546712 2.477281e-04
+Group2Finasteride (high)                         0.04793079 9.619099e-01
+Group3Allo (10mg/mL) + Finasteride (high)       -1.04796907 2.985646e-01
+Day7                                             9.14548696 1.152074e-16
+Day15                                            9.19614813 3.959444e-17
+Litter_Size                                     -1.49288551 1.460165e-01
+SexMale                                          1.40677883 1.610188e-01
+Group2Finasteride (high):Day7                   -0.15466096 8.772592e-01
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -1.04665077 2.966425e-01
+Group2Finasteride (high):Day15                  -0.25121727 8.018986e-01
+Group3Allo (10mg/mL) + Finasteride (high):Day15  0.92360110 3.567920e-01
+> 
+> # 95% confidence intervals
+> confint(
++   model_Total_velocity,
++   parm = "beta_",
++   method = "Wald"
++ )
+                                                     2.5 %    97.5 %
+(Intercept)                                      20.234344 58.635240
+Group2Finasteride (high)                        -12.178569 12.789153
+Group3Allo (10mg/mL) + Finasteride (high)       -20.378034  6.178550
+Day7                                             37.294113 57.639220
+Day15                                            59.084311 91.090992
+Litter_Size                                      -9.795500  1.325070
+SexMale                                          -1.704994 10.376771
+Group2Finasteride (high):Day7                   -15.395696 13.143653
+Group3Allo (10mg/mL) + Finasteride (high):Day7  -22.901663  6.956791
+Group2Finasteride (high):Day15                  -24.325641 18.798260
+Group3Allo (10mg/mL) + Finasteride (high):Day15 -10.246447 28.509605
+> 
+> # Additive model using maximum likelihood
+> model_additive_Total_velocity <- lmer(
++   Total_velocity ~ Group + Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Group × Day interaction
+> model_day_interaction_Total_velocity <- lmer(
++   Total_velocity ~ Group * Day + Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Day interaction
+> anova(
++   model_additive_Total_velocity,
++   model_day_interaction_Total_velocity
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_additive_Total_velocity: Total_velocity ~ Group + Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_interaction_Total_velocity: Total_velocity ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                     npar    AIC    BIC  logLik deviance  Chisq Df
+model_additive_Total_velocity          10 1993.9 2027.9 -986.95   1973.9          
+model_day_interaction_Total_velocity   14 1996.2 2043.8 -984.12   1968.2 5.6664  4
+                                     Pr(>Chisq)
+model_additive_Total_velocity                  
+model_day_interaction_Total_velocity     0.2255
+> 
+> # Group × litter size interaction
+> model_litter_interaction_Total_velocity <- lmer(
++   Total_velocity ~ Group * Day + Group * Litter_Size + Sex +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Litter_Size interaction
+> anova(
++   model_day_interaction_Total_velocity,
++   model_litter_interaction_Total_velocity
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Total_velocity: Total_velocity ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_litter_interaction_Total_velocity: Total_velocity ~ Group * Day + Group * Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                        npar    AIC    BIC  logLik deviance  Chisq Df
+model_day_interaction_Total_velocity      14 1996.2 2043.8 -984.12   1968.2          
+model_litter_interaction_Total_velocity   16 1999.6 2054.0 -983.82   1967.6 0.6108  2
+                                        Pr(>Chisq)
+model_day_interaction_Total_velocity              
+model_litter_interaction_Total_velocity     0.7368
+> 
+> # Group × sex interaction
+> model_sex_interaction_Total_velocity <- lmer(
++   Total_velocity ~ Group * Day + Group * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Group × Sex interaction
+> anova(
++   model_day_interaction_Total_velocity,
++   model_sex_interaction_Total_velocity
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Total_velocity: Total_velocity ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_sex_interaction_Total_velocity: Total_velocity ~ Group * Day + Group * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                     npar    AIC    BIC  logLik deviance  Chisq Df
+model_day_interaction_Total_velocity   14 1996.2 2043.8 -984.12   1968.2          
+model_sex_interaction_Total_velocity   16 1997.2 2051.6 -982.62   1965.2 3.0067  2
+                                     Pr(>Chisq)
+model_day_interaction_Total_velocity           
+model_sex_interaction_Total_velocity     0.2224
+> 
+> # Day × Sex interaction
+> model_day_sex_interaction_Total_velocity <- lmer(
++   Total_velocity ~ Group * Day + Day * Sex + Litter_Size +
++     (1 | Dam_ID) +
++     (1 | Dam_ID:Offspring_ID),
++   data = Offspring_Postnatal_Cohort_OFT,
++   REML = FALSE
++ )
+boundary (singular) fit: see help('isSingular')
+> 
+> # Test Day × Sex interaction
+> anova(
++   model_day_interaction_Total_velocity,
++   model_day_sex_interaction_Total_velocity
++ )
+Data: Offspring_Postnatal_Cohort_OFT
+Models:
+model_day_interaction_Total_velocity: Total_velocity ~ Group * Day + Litter_Size + Sex + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+model_day_sex_interaction_Total_velocity: Total_velocity ~ Group * Day + Day * Sex + Litter_Size + (1 | Dam_ID) + (1 | Dam_ID:Offspring_ID)
+                                         npar    AIC    BIC  logLik deviance  Chisq Df
+model_day_interaction_Total_velocity       14 1996.2 2043.8 -984.12   1968.2          
+model_day_sex_interaction_Total_velocity   16 1996.8 2051.2 -982.41   1964.8 3.4265  2
+                                         Pr(>Chisq)
+model_day_interaction_Total_velocity               
+model_day_sex_interaction_Total_velocity     0.1803
+> 
